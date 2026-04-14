@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة الصلاحيات - Financial Archiving System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #355f50;
+  --sidebar-bg-dark: #2c5144;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255,255,255,0.16);
+  --sidebar-active: rgba(255,255,255,0.24);
+
+  --green: #4f7d6a;
+  --green-dark: #2b4b3f;
+  --green-light: #eef7f3;
+  --green-soft: #dfeee7;
+
+  --blue-soft: #eef4fb;
+  --blue-border: #dbe7f5;
+  --blue-text: #5c7c96;
+
+  --danger-soft: #fff1f1;
+  --danger-border: #f1d1d1;
+  --danger-text: #c06b6b;
+
+  --bg: #f7f9fb;
+  --card: #ffffff;
+  --text: #23313b;
+  --text-soft: #5b6a74;
+  --border: #e4e9ee;
+
+  --shadow: 0 8px 25px rgba(0,0,0,0.05);
+  --shadow-soft: 0 10px 24px rgba(40, 67, 56, 0.06);
+  --radius: 18px;
+
+  --sidebar-width: 265px;
+  --page-gap: 22px;
+  --header-height: 104px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+  padding: 22px 16px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.brand {
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand-logo-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  backdrop-filter: blur(4px);
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.menu {
+  margin-top: 18px;
+}
+
+.menu a,
+.dropdown-toggle {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  border: none;
+  background: transparent;
+  font-family: "Tajawal", sans-serif;
+  text-align: right;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.dropdown-toggle:hover {
+  background: var(--sidebar-hover);
+  transform: translateX(-2px);
+}
+
+.menu a.active,
+.dropdown-toggle.active {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.dropdown-group {
+  margin-bottom: 8px;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  transition: transform 0.25s ease;
+}
+
+.dropdown-group.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  padding-right: 10px;
+  margin-top: 4px;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  margin-right: 6px;
+}
+
+.dropdown-group.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu a {
+  font-size: 12px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.hidden-link {
+  display: none !important;
+}
+
+.main-content {
+  min-width: 0;
+  padding: var(--page-gap);
+  margin-right: calc(var(--sidebar-width) + var(--page-gap));
+  padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+}
+
+.header {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 180px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  position: fixed;
+  top: var(--page-gap);
+  right: calc(var(--sidebar-width) + var(--page-gap));
+  left: var(--page-gap);
+  z-index: 1500;
+}
+
+.header-box {
+  background: #f7faf8;
+  border: 1px solid #e2ebe6;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.header-box .value {
+  font-size: 13px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.header-center {
+  text-align: center;
+}
+
+.header-center h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-dark);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-center p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #587065;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.logout-btn {
+  background: #f3f8f5;
+  border: 1px solid #d7e5de;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-align: center;
+  font-family: "Tajawal", sans-serif;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #e7f1ec;
+  transform: translateY(-1px);
+}
+
+.welcome {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid #dcefe8;
+  box-shadow: var(--shadow-soft);
+}
+
+.welcome-text h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.welcome-text p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5f6f78;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.user-role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid #d8e7df;
+  border-radius: 999px;
+}
+
+.section-box {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-top: 18px;
+}
+
+.section-title h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.section-title p {
+  margin: 5px 0 16px;
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.top-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.selector-card,
+.user-card {
+  background: #f9fbfc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.selector-card label,
+.user-card .card-label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.selector-card select {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  background: #fff;
+  outline: none;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.selector-card select:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(79, 125, 106, 0.12);
+}
+
+.user-info-line {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--text-soft);
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+.user-info-line strong {
+  color: var(--text);
+}
+
+.permissions-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.permission-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  background: #f9fbfc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.permission-item .page-name {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.permission-item label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-soft);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.permission-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--green-dark);
+  flex-shrink: 0;
+}
+
+.actions-bar {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.save-btn {
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 10px 20px rgba(43, 75, 63, 0.12);
+}
+
+.save-btn:hover {
+  transform: translateY(-1px);
+}
+
+.save-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  margin-top: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+  background: #fff;
+}
+
+table th,
+table td {
+  padding: 12px 11px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  vertical-align: top;
+}
+
+table th {
+  background: #f3f7f5;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.pages-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.page-tag {
+  background: #eef7f3;
+  color: var(--green-dark);
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.empty-note {
+  color: var(--text-soft);
+  font-size: 12px;
+  padding: 18px 0 8px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.action-btn {
+  border: none;
+  padding: 7px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.edit-btn {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  border: 1px solid var(--blue-border);
+}
+
+.delete-btn {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+}
+
+.message-box {
+  margin-top: 0;
+  background: #eef7f3;
+  color: var(--green-dark);
+  border: 1px solid #d8ebe4;
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 12px;
+  display: none;
+  font-weight: 700;
+}
+
+@media (max-width: 980px) {
+  body {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .main-content {
+    margin-right: 0;
+    padding: 18px;
+    padding-top: 18px;
+  }
+
+  .header {
+    position: static;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .top-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .permission-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .brand-logo-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .brand-logo {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px;
+  }
+
+  .header-center h1 {
+    font-size: 22px;
+  }
+
+  .actions-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .save-btn,
+  .message-box {
+    width: 100%;
+  }
+
+  .permission-item label {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo-wrap">
+      <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+    </div>
+    <h1>PEF</h1>
+    <p>Palestinian Environmental Friends</p>
+  </div>
+
+  <nav class="menu">
+    <a href="dashboard.html" data-permission="can_dashboard" data-page="dashboard.html">لوحة التحكم</a>
+
+    <div class="dropdown-group" id="adminDropdownGroup">
+      <button type="button" class="dropdown-toggle active" id="adminDropdownToggle">
+        <span>الإدارة</span>
+        <span class="dropdown-arrow">⌄</span>
+      </button>
+
+      <div class="dropdown-menu" id="adminDropdownMenu">
+        <a href="users.html" data-permission="can_users" data-page="users.html" data-admin-link="true">إدارة المستخدمين</a>
+        <a href="permissions.html" class="active" data-permission="can_permissions" data-page="permissions.html" data-admin-link="true">إدارة الصلاحيات</a>
+        <a href="projects.html" data-permission="can_projects" data-page="projects.html" data-admin-link="true">إدارة المشاريع</a>
+        <a href="financial-transactions.html" data-permission="can_financial_transactions" data-page="financial-transactions.html" data-admin-link="true">إدارة المعاملات المالية</a>
+      </div>
+    </div>
+
+    <a href="tasks.html" data-permission="can_tasks" data-page="tasks.html">المهام</a>
+    <a href="activity-log.html" data-permission="can_activity_log" data-page="activity-log.html">سجل النشاطات</a>
+  </nav>
+</aside>
+
+<main class="main-content">
+
+  <div class="header">
+    <div class="header-box">
+      <div class="label">التاريخ والوقت</div>
+      <div class="value" id="datetime">--</div>
+    </div>
+
+    <div class="header-center">
+      <h1>نظام الأرشفة المالية</h1>
+      <p>Financial Archiving System</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <div class="welcome-text">
+      <h2 id="username">مرحبًا، محمد 👋</h2>
+      <p>يمكنك من هذه الصفحة اختيار المستخدم وتحديد الصفحات المسموح له الوصول إليها داخل النظام.</p>
+      <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <div class="section-title">
+      <h3>إدارة الصلاحيات</h3>
+      <p>اختر مستخدمًا من القائمة وحدد الصفحات المسموح له بها، وسيظهر له فقط ما لديه صلاحية عليه.</p>
+    </div>
+
+    <div class="top-controls">
+      <div class="selector-card">
+        <label for="userSelect">اسم الموظف / المستخدم</label>
+        <select id="userSelect">
+          <option value="">اختر اسم المستخدم</option>
+        </select>
+      </div>
+
+      <div class="user-card">
+        <div class="card-label">بيانات مختصرة</div>
+        <div class="user-info-line"><strong>الاسم الكامل:</strong> <span id="infoFullName">-</span></div>
+        <div class="user-info-line"><strong>اسم المستخدم:</strong> <span id="infoUserName">-</span></div>
+        <div class="user-info-line"><strong>رقم الجوال:</strong> <span id="infoPhone">-</span></div>
+        <div class="user-info-line"><strong>الدور:</strong> <span id="infoRole">-</span></div>
+      </div>
+    </div>
+
+    <div class="permissions-grid" id="permissionsGrid">
+      <div class="permission-item">
+        <div class="page-name">لوحة التحكم</div>
+        <label><input type="checkbox" data-key="can_dashboard"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">إدارة المستخدمين</div>
+        <label><input type="checkbox" data-key="can_users"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">إدارة الصلاحيات</div>
+        <label><input type="checkbox" data-key="can_permissions"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">إدارة المشاريع</div>
+        <label><input type="checkbox" data-key="can_projects"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">إدارة المعاملات المالية</div>
+        <label><input type="checkbox" data-key="can_financial_transactions"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">المهام</div>
+        <label><input type="checkbox" data-key="can_tasks"> السماح بالوصول</label>
+      </div>
+
+      <div class="permission-item">
+        <div class="page-name">سجل النشاطات</div>
+        <label><input type="checkbox" data-key="can_activity_log"> السماح بالوصول</label>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button class="save-btn" id="savePermissionsBtn" type="button">حفظ الصلاحيات</button>
+      <div class="message-box" id="messageBox"></div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم المستخدم</th>
+            <th>الاسم الكامل</th>
+            <th>الصفحات المسموحة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="permissionsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const PERMISSIONS_STORAGE_KEY = "fas_permissions";
+const CURRENT_USER_KEY = "fas_current_user";
+
+const pageLabels = {
+  can_dashboard: "لوحة التحكم",
+  can_users: "إدارة المستخدمين",
+  can_permissions: "إدارة الصلاحيات",
+  can_projects: "إدارة المشاريع",
+  can_financial_transactions: "إدارة المعاملات المالية",
+  can_tasks: "المهام",
+  can_activity_log: "سجل النشاطات"
+};
+
+const pageFiles = {
+  can_dashboard: "dashboard.html",
+  can_users: "users.html",
+  can_permissions: "permissions.html",
+  can_projects: "projects.html",
+  can_financial_transactions: "financial-transactions.html",
+  can_tasks: "tasks.html",
+  can_activity_log: "activity-log.html"
+};
+
+const pagePriority = [
+  "dashboard.html",
+  "users.html",
+  "permissions.html",
+  "projects.html",
+  "financial-transactions.html",
+  "tasks.html",
+  "activity-log.html"
+];
+
+let users = [];
+let savedPermissions = [];
+let permissionsRealtimeChannel = null;
+
+function normalizeText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function updateTime() {
+  const now = new Date();
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const day = days[now.getDay()];
+  const date = now.toLocaleDateString("ar-EG");
+  const time = now.toLocaleTimeString("ar-EG");
+  const dt = document.getElementById("datetime");
+  if (dt) dt.innerHTML = `${day}<br>${date} | ${time}`;
+}
+
+function getJsonFromStorage(storageObj, key) {
+  try {
+    const raw = storageObj.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (error) {
+    return null;
+  }
+}
+
+function getCurrentUser() {
+  const possibleKeys = [CURRENT_USER_KEY, "currentUser", "loggedInUser", "user"];
+
+  for (const key of possibleKeys) {
+    const fromLocal = getJsonFromStorage(localStorage, key);
+    if (fromLocal) return fromLocal;
+
+    const fromSession = getJsonFromStorage(sessionStorage, key);
+    if (fromSession) return fromSession;
+  }
+
+  for (const key of possibleKeys) {
+    const rawLocal = localStorage.getItem(key);
+    if (rawLocal && typeof rawLocal === "string") {
+      try {
+        const parsed = JSON.parse(rawLocal);
+        if (parsed) return parsed;
+      } catch {
+        return { user_name: rawLocal, full_name: rawLocal };
+      }
+    }
+
+    const rawSession = sessionStorage.getItem(key);
+    if (rawSession && typeof rawSession === "string") {
+      try {
+        const parsed = JSON.parse(rawSession);
+        if (parsed) return parsed;
+      } catch {
+        return { user_name: rawSession, full_name: rawSession };
+      }
+    }
+  }
+
+  return null;
+}
+
+function extractFullName(user) {
+  if (!user || typeof user !== "object") return "";
+
+  if (user.full_name) return user.full_name;
+  if (user.fullName) return user.fullName;
+
+  const fullName = [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ").trim();
+
+  return fullName || "";
+}
+
+function extractUserName(user) {
+  if (!user || typeof user !== "object") return "";
+  return user.user_name || user.userName || user.username || "";
+}
+
+function getUserRole(user) {
+  if (!user || typeof user !== "object") return "";
+  return user.role || user.user_role || "";
+}
+
+function applyCurrentUserName() {
+  const usernameElement = document.getElementById("username");
+  const userRoleElement = document.getElementById("userRole");
+  if (!usernameElement) return;
+
+  const currentUser = getCurrentUser();
+  const displayName = extractFullName(currentUser) || extractUserName(currentUser) || "المستخدم";
+  usernameElement.innerHTML = `مرحبًا، ${displayName} 👋`;
+
+  if (userRoleElement) {
+    userRoleElement.textContent = `الدور الوظيفي: ${getUserRole(currentUser) || "غير محدد"}`;
+  }
+}
+
+async function addActivityLogToSupabase(type, action, details, userData = null) {
+  try {
+    const currentUser = userData || getCurrentUser() || {};
+    const payload = {
+      type: type || "default",
+      action: action || "نشاط جديد",
+      details: details || "",
+      user_name: extractUserName(currentUser) || "",
+      full_name: extractFullName(currentUser) || extractUserName(currentUser) || "مستخدم غير معروف",
+      role: getUserRole(currentUser) || ""
+    };
+
+    const { error } = await supabaseClient
+      .from("activity_logs")
+      .insert([payload]);
+
+    if (error) {
+      console.error("خطأ أثناء حفظ النشاط في Supabase:", error);
+    }
+  } catch (error) {
+    console.error("خطأ عام أثناء حفظ النشاط:", error);
+  }
+}
+
+function redirectToLogin() {
+  window.location.replace("index.html");
+}
+
+async function logoutUser() {
+  try {
+    const currentUser = getCurrentUser();
+
+    await addActivityLogToSupabase(
+      "logout",
+      "تسجيل خروج",
+      `تم تسجيل الخروج من صفحة إدارة الصلاحيات بواسطة ${extractFullName(currentUser) || extractUserName(currentUser) || "مستخدم"}.`,
+      currentUser || {}
+    );
+
+    localStorage.removeItem(CURRENT_USER_KEY);
+    sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
+    redirectToLogin();
+  } catch (error) {
+    console.error("خطأ أثناء تسجيل الخروج:", error);
+    alert("حدث خطأ أثناء تسجيل الخروج");
+    redirectToLogin();
+  }
+}
+
+function showMessage(text, isError = false) {
+  const box = document.getElementById("messageBox");
+  if (!box) return;
+
+  box.textContent = text;
+  box.style.display = "block";
+
+  if (isError) {
+    box.style.background = "#fff1f1";
+    box.style.color = "#c06b6b";
+    box.style.borderColor = "#f0d0d0";
+  } else {
+    box.style.background = "#eef7f3";
+    box.style.color = "#2b4b3f";
+    box.style.borderColor = "#d8ebe4";
+  }
+
+  setTimeout(() => {
+    box.style.display = "none";
+  }, 2500);
+}
+
+async function fetchUsers() {
+  const { data, error } = await supabaseClient
+    .from("users")
+    .select("*")
+    .order("full_name", { ascending: true });
+
+  if (error) {
+    console.error("خطأ في تحميل المستخدمين من Supabase:", error);
+    showMessage("حدث خطأ أثناء تحميل المستخدمين.", true);
+    return [];
+  }
+
+  return (data || []).filter(user => normalizeText(user.status) !== normalizeText("غير نشط"));
+}
+
+async function fetchPermissions() {
+  const { data, error } = await supabaseClient
+    .from("permissions")
+    .select("*")
+    .order("user_name", { ascending: true });
+
+  if (error) {
+    console.error("خطأ في تحميل الصلاحيات من Supabase:", error);
+    showMessage("حدث خطأ أثناء تحميل الصلاحيات.", true);
+    return [];
+  }
+
+  return data || [];
+}
+
+function syncPermissionsToLocalStorage() {
+  localStorage.setItem(PERMISSIONS_STORAGE_KEY, JSON.stringify(savedPermissions));
+}
+
+function populateUsers() {
+  const select = document.getElementById("userSelect");
+  if (!select) return;
+
+  const currentValue = select.value;
+  select.innerHTML = '<option value="">اختر اسم المستخدم</option>';
+
+  if (users.length === 0) {
+    select.innerHTML += '<option value="" disabled>لا يوجد مستخدمون محفوظون</option>';
+    return;
+  }
+
+  users.forEach(user => {
+    const fullName = extractFullName(user) || "-";
+    const userName = extractUserName(user) || "-";
+    select.innerHTML += `<option value="${userName}">${userName} - ${fullName}</option>`;
+  });
+
+  if (users.some(user => extractUserName(user) === currentValue)) {
+    select.value = currentValue;
+  }
+}
+
+function clearPermissionChecks() {
+  document.querySelectorAll('#permissionsGrid input[type="checkbox"]').forEach(box => {
+    box.checked = false;
+  });
+}
+
+function setUserInfo(user) {
+  document.getElementById("infoFullName").textContent = user ? (extractFullName(user) || "-") : "-";
+  document.getElementById("infoUserName").textContent = user ? (extractUserName(user) || "-") : "-";
+  document.getElementById("infoPhone").textContent = user ? (user.phone || "-") : "-";
+  document.getElementById("infoRole").textContent = user ? (user.role || "-") : "-";
+}
+
+function findUserByUserName(userName) {
+  return users.find(u => normalizeText(extractUserName(u)) === normalizeText(userName));
+}
+
+function findPermissionRecordByUserName(userName) {
+  return savedPermissions.find(item =>
+    normalizeText(item.user_name) === normalizeText(userName) ||
+    normalizeText(item.username) === normalizeText(userName)
+  );
+}
+
+function handleUserSelection() {
+  const selectedUserName = document.getElementById("userSelect").value;
+  const user = findUserByUserName(selectedUserName);
+
+  clearPermissionChecks();
+
+  if (!user) {
+    setUserInfo(null);
+    return;
+  }
+
+  setUserInfo(user);
+
+  const existing = findPermissionRecordByUserName(selectedUserName);
+  if (!existing) return;
+
+  document.querySelectorAll('#permissionsGrid input[type="checkbox"]').forEach(box => {
+    const key = box.dataset.key;
+    box.checked = !!existing[key];
+  });
+}
+
+function getAllowedPages(permissionRecord) {
+  if (!permissionRecord) return [];
+
+  if (Array.isArray(permissionRecord.allowed_pages) && permissionRecord.allowed_pages.length) {
+    return permissionRecord.allowed_pages
+      .map(file => {
+        const entry = Object.entries(pageFiles).find(([, value]) => value === file);
+        return entry ? pageLabels[entry[0]] : file;
+      });
+  }
+
+  return Object.keys(pageLabels)
+    .filter(key => permissionRecord[key])
+    .map(key => pageLabels[key]);
+}
+
+function renderPermissionsTable() {
+  const tbody = document.getElementById("permissionsTableBody");
+  tbody.innerHTML = "";
+
+  if (savedPermissions.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty-note">لا توجد صلاحيات محفوظة حتى الآن.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  savedPermissions.forEach((item, index) => {
+    const user = findUserByUserName(item.user_name);
+    const userName = extractUserName(user) || item.user_name || "-";
+    const fullName = extractFullName(user) || item.full_name || "-";
+    const pages = getAllowedPages(item);
+
+    const pagesHtml = pages.length
+      ? pages.map(page => `<span class="page-tag">${page}</span>`).join("")
+      : `<span class="page-tag" style="background:#f3f5f7;color:#6f7d88;">لا يوجد</span>`;
+
+    const row = `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${userName}</td>
+        <td>${fullName}</td>
+        <td><div class="pages-tags">${pagesHtml}</div></td>
+        <td>
+          <button class="action-btn edit-btn" type="button" onclick="editPermissions('${userName}')">تعديل</button>
+          <button class="action-btn delete-btn" type="button" onclick="deletePermissions('${userName}')">حذف</button>
+        </td>
+      </tr>
+    `;
+
+    tbody.insertAdjacentHTML("beforeend", row);
+  });
+}
+
+function buildPermissionData(user) {
+  const permissionData = {
+    user_id: user.id ?? null,
+    user_name: extractUserName(user),
+    username: extractUserName(user),
+    full_name: extractFullName(user),
+    can_dashboard: false,
+    can_users: false,
+    can_permissions: false,
+    can_projects: false,
+    can_financial_transactions: false,
+    can_tasks: false,
+    can_activity_log: false,
+    updated_at: new Date().toISOString()
+  };
+
+  document.querySelectorAll('#permissionsGrid input[type="checkbox"]').forEach(box => {
+    const key = box.dataset.key;
+    permissionData[key] = box.checked;
+  });
+
+  permissionData.allowed_pages = Object.keys(pageFiles)
+    .filter(key => permissionData[key])
+    .map(key => pageFiles[key]);
+
+  return permissionData;
+}
+
+async function savePermissions() {
+  const saveBtn = document.getElementById("savePermissionsBtn");
+  const selectedUserName = document.getElementById("userSelect").value;
+
+  if (!selectedUserName) {
+    showMessage("يرجى اختيار اسم المستخدم أولاً.", true);
+    return;
+  }
+
+  const user = findUserByUserName(selectedUserName);
+  if (!user) {
+    showMessage("المستخدم غير موجود.", true);
+    return;
+  }
+
+  try {
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري الحفظ...";
+    }
+
+    const permissionData = buildPermissionData(user);
+    const existing = findPermissionRecordByUserName(permissionData.user_name);
+
+    if (existing) {
+      const { error } = await supabaseClient
+        .from("permissions")
+        .update(permissionData)
+        .eq("user_name", permissionData.user_name);
+
+      if (error) throw error;
+
+      await addActivityLogToSupabase(
+        "edit",
+        "تعديل صلاحيات",
+        `تم تعديل صلاحيات المستخدم ${permissionData.full_name || permissionData.user_name}.`
+      );
+    } else {
+      const { error } = await supabaseClient
+        .from("permissions")
+        .insert([permissionData]);
+
+      if (error) throw error;
+
+      await addActivityLogToSupabase(
+        "add",
+        "إضافة صلاحيات",
+        `تمت إضافة صلاحيات للمستخدم ${permissionData.full_name || permissionData.user_name}.`
+      );
+    }
+
+    savedPermissions = await fetchPermissions();
+    syncPermissionsToLocalStorage();
+    renderPermissionsTable();
+    handleUserSelection();
+    applySidebarPermissions();
+    showMessage("تم حفظ الصلاحيات بنجاح.");
+  } catch (error) {
+    console.error("خطأ أثناء حفظ الصلاحيات:", error);
+    showMessage("حدث خطأ أثناء حفظ الصلاحيات.", true);
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "حفظ الصلاحيات";
+    }
+  }
+}
+
+function editPermissions(userName) {
+  document.getElementById("userSelect").value = String(userName);
+  handleUserSelection();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showMessage("تم تحميل الصلاحيات للتعديل.");
+}
+
+async function deletePermissions(userName) {
+  const confirmed = confirm("هل أنت متأكد من حذف صلاحيات هذا المستخدم؟");
+  if (!confirmed) return;
+
+  try {
+    const permissionRow = findPermissionRecordByUserName(userName);
+
+    const { error } = await supabaseClient
+      .from("permissions")
+      .delete()
+      .eq("user_name", userName);
+
+    if (error) throw error;
+
+    await addActivityLogToSupabase(
+      "delete",
+      "حذف صلاحيات",
+      `تم حذف صلاحيات المستخدم ${permissionRow?.full_name || userName}.`
+    );
+
+    savedPermissions = await fetchPermissions();
+    syncPermissionsToLocalStorage();
+    renderPermissionsTable();
+
+    const selectedValue = document.getElementById("userSelect").value;
+    if (normalizeText(selectedValue) === normalizeText(userName)) {
+      document.getElementById("userSelect").value = "";
+      handleUserSelection();
+    }
+
+    applySidebarPermissions();
+    showMessage("تم حذف الصلاحيات.");
+  } catch (error) {
+    console.error("خطأ أثناء حذف الصلاحيات:", error);
+    showMessage("حدث خطأ أثناء حذف الصلاحيات.", true);
+  }
+}
+
+function getCurrentUserPermissionRecord() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return null;
+
+  const currentUserName = extractUserName(currentUser);
+  if (!currentUserName) return null;
+
+  return findPermissionRecordByUserName(currentUserName) || null;
+}
+
+function isAdminUser() {
+  const currentUser = getCurrentUser();
+  const rawRole = String(getUserRole(currentUser) || "").trim();
+  const role = rawRole.toLowerCase();
+
+  return [
+    "المدير",
+    "المدير التنفيذي",
+    "مسؤول الأرشيف"
+  ].includes(rawRole) || [
+    "admin",
+    "super_admin",
+    "super admin"
+  ].includes(role);
+}
+
+function getAllowedPagesForCurrentUser() {
+  if (isAdminUser()) return [...pagePriority];
+
+  const permissionRecord = getCurrentUserPermissionRecord();
+  if (!permissionRecord) return [];
+
+  if (Array.isArray(permissionRecord.allowed_pages) && permissionRecord.allowed_pages.length) {
+    return permissionRecord.allowed_pages;
+  }
+
+  return Object.keys(pageFiles)
+    .filter(key => permissionRecord[key])
+    .map(key => pageFiles[key]);
+}
+
+function hideAllProtectedLinks() {
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    link.classList.add("hidden-link");
+  });
+}
+
+function toggleAdminDropdown(forceOpen = null) {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+  group.classList.toggle("open", shouldOpen);
+}
+
+function updateAdminDropdownVisibility() {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+    .filter(link => !link.classList.contains("hidden-link"));
+
+  if (visibleAdminLinks.length === 0) {
+    group.classList.add("hidden-link");
+  } else {
+    group.classList.remove("hidden-link");
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "permissions.html";
+  const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+  if (isInsideAdmin) {
+    toggleAdminDropdown(true);
+    document.getElementById("adminDropdownToggle")?.classList.add("active");
+    visibleAdminLinks.forEach(link => {
+      if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  } else {
+    document.getElementById("adminDropdownToggle")?.classList.remove("active");
+  }
+}
+
+function applySidebarPermissions() {
+  const allowedPages = getAllowedPagesForCurrentUser();
+  const isAdmin = isAdminUser();
+
+  hideAllProtectedLinks();
+
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    const page = link.getAttribute("data-page");
+
+    if (isAdmin) {
+      link.classList.remove("hidden-link");
+      return;
+    }
+
+    if (allowedPages.includes(page)) {
+      link.classList.remove("hidden-link");
+    }
+  });
+
+  updateAdminDropdownVisibility();
+}
+
+function protectCurrentPage() {
+  if (isAdminUser()) return;
+
+  const allowedPages = getAllowedPagesForCurrentUser();
+  const currentPage = window.location.pathname.split("/").pop() || "permissions.html";
+
+  if (!allowedPages.includes(currentPage)) {
+    if (allowedPages.length > 0) {
+      window.location.href = allowedPages[0];
+    } else {
+      alert("لا تملك صلاحية للوصول إلى هذه الصفحة.");
+      window.location.href = "index.html";
+    }
+  }
+}
+
+async function refreshData() {
+  users = await fetchUsers();
+  savedPermissions = await fetchPermissions();
+  syncPermissionsToLocalStorage();
+  populateUsers();
+  renderPermissionsTable();
+  applySidebarPermissions();
+  protectCurrentPage();
+}
+
+function setupPermissionsRealtime() {
+  if (permissionsRealtimeChannel) {
+    supabaseClient.removeChannel(permissionsRealtimeChannel);
+  }
+
+  permissionsRealtimeChannel = supabaseClient
+    .channel("permissions-realtime-channel")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "permissions" },
+      async () => {
+        savedPermissions = await fetchPermissions();
+        syncPermissionsToLocalStorage();
+        renderPermissionsTable();
+        handleUserSelection();
+        applySidebarPermissions();
+      }
+    )
+    .subscribe();
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const userSelect = document.getElementById("userSelect");
+  const savePermissionsBtn = document.getElementById("savePermissionsBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+
+  if (userSelect) {
+    userSelect.addEventListener("change", handleUserSelection);
+  }
+
+  if (savePermissionsBtn) {
+    savePermissionsBtn.addEventListener("click", savePermissions);
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function (e) {
+      e.preventDefault();
+      await logoutUser();
+    });
+  }
+
+  if (adminDropdownToggle) {
+    adminDropdownToggle.addEventListener("click", function () {
+      toggleAdminDropdown();
+      this.classList.toggle("active");
+    });
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+  applyCurrentUserName();
+  await refreshData();
+  setupPermissionsRealtime();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (permissionsRealtimeChannel) {
+    supabaseClient.removeChannel(permissionsRealtimeChannel);
+  }
+});
+</script>
+
+</body>
+</html>

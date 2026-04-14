@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة المشاريع - Financial Archiving System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #355f50;
+  --sidebar-bg-dark: #2c5144;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255,255,255,0.16);
+  --sidebar-active: rgba(255,255,255,0.24);
+
+  --green: #4f7d6a;
+  --green-dark: #2b4b3f;
+  --green-light: #eef7f3;
+  --green-soft: #dfeee7;
+
+  --blue-soft: #eef4fb;
+  --blue-border: #dbe7f5;
+  --blue-text: #54708b;
+
+  --danger-soft: #fff1f1;
+  --danger-border: #f1d1d1;
+  --danger-text: #b95d5d;
+
+  --warning-soft: #fff8eb;
+  --warning-border: #f1e0b4;
+  --warning-text: #9b7a21;
+
+  --info-soft: #eef6ff;
+  --info-border: #d5e6fb;
+  --info-text: #4e6f95;
+
+  --bg: #f7f9fb;
+  --card: #ffffff;
+  --text: #23313b;
+  --text-soft: #5b6a74;
+  --border: #e4e9ee;
+
+  --shadow: 0 8px 25px rgba(0,0,0,0.05);
+  --shadow-soft: 0 10px 24px rgba(40, 67, 56, 0.06);
+  --radius: 18px;
+
+  --primary: #4f7d6a;
+  --primary-dark: #2b4b3f;
+  --primary-light: #eef7f3;
+
+  --sidebar-width: 265px;
+  --page-gap: 22px;
+  --header-height: 104px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+  padding: 22px 16px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.brand {
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand-logo-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  backdrop-filter: blur(4px);
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.menu {
+  margin-top: 18px;
+}
+
+.menu a,
+.dropdown-toggle {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  border: none;
+  background: transparent;
+  font-family: "Tajawal", sans-serif;
+  text-align: right;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.dropdown-toggle:hover {
+  background: var(--sidebar-hover);
+  transform: translateX(-2px);
+}
+
+.menu a.active,
+.dropdown-toggle.active {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.dropdown-group {
+  margin-bottom: 8px;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  transition: transform 0.25s ease;
+}
+
+.dropdown-group.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  padding-right: 10px;
+  margin-top: 4px;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  margin-right: 6px;
+}
+
+.dropdown-group.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu a {
+  font-size: 12px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.hidden-link {
+  display: none !important;
+}
+
+.main-content {
+  padding: var(--page-gap);
+  margin-right: calc(var(--sidebar-width) + var(--page-gap));
+  padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+}
+
+.header {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 180px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  position: fixed;
+  top: var(--page-gap);
+  right: calc(var(--sidebar-width) + var(--page-gap));
+  left: var(--page-gap);
+  z-index: 1500;
+}
+
+.header-box {
+  background: #f7faf8;
+  border: 1px solid #e2ebe6;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.header-box .value {
+  font-size: 13px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.header-center {
+  text-align: center;
+}
+
+.header-center h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-dark);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-center p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #587065;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.logout-btn {
+  background: #f3f8f5;
+  border: 1px solid #d7e5de;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-align: center;
+  font-family: "Tajawal", sans-serif;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #e7f1ec;
+  transform: translateY(-1px);
+}
+
+.welcome {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid #dcefe8;
+  box-shadow: var(--shadow-soft);
+}
+
+.welcome-text h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.welcome-text p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5f6f78;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.user-role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid #d8e7df;
+  border-radius: 999px;
+}
+
+.section-box {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-top: 18px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.section-title h3 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.section-title p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.add-btn,
+.save-btn {
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+  color: white;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 8px 16px rgba(79, 125, 106, 0.16);
+}
+
+.add-btn:hover,
+.save-btn:hover {
+  transform: translateY(-2px);
+}
+
+.save-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  min-height: 118px;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+}
+
+.stat-card h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.stat-card .number {
+  margin-top: 10px;
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.filter-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.filter-row select,
+.filter-row button {
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.filter-row select {
+  background: #fff;
+  min-width: 220px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.filter-btn,
+.cancel-btn {
+  background: #edf7f3;
+  color: var(--green-dark);
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+  border: none;
+}
+
+.filter-btn:hover,
+.cancel-btn:hover {
+  background: #e3f2ec;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+  background: #fff;
+}
+
+table th,
+table td {
+  padding: 13px 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+table th {
+  background: #f4f8f6;
+  color: var(--text);
+  font-weight: 800;
+}
+
+table tbody tr:hover {
+  background: #fbfcfc;
+}
+
+.data-btn {
+  background: #eef7f3;
+  color: var(--green-dark);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  border: none;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.btn-edit {
+  background: #eef7f3;
+  color: var(--green-dark);
+}
+
+.btn-delete {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.btn-print {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  border: 1px solid var(--blue-border);
+}
+
+.actions button:hover,
+.data-btn:hover {
+  transform: translateY(-1px);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 49, 59, 0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 20px;
+}
+
+.modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 900px;
+  border-radius: 20px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.14);
+  padding: 22px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid #edf1f3;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.close-btn {
+  background: #f3f6f8;
+  border: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 20px;
+  cursor: pointer;
+  color: #6b7b88;
+  font-weight: bold;
+  font-family: inherit;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 13px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group.full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+  color: var(--text);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #b8d3c7;
+  box-shadow: 0 0 0 3px rgba(79, 125, 106, 0.08);
+}
+
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.report-box {
+  background: #fafcfc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  line-height: 1.9;
+}
+
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #eef2f5;
+  padding: 8px 0;
+}
+
+.report-row:last-child {
+  border-bottom: none;
+}
+
+.report-label {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.report-value {
+  color: var(--text-soft);
+  text-align: left;
+}
+
+.report-table-wrapper {
+  overflow-x: auto;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 900px;
+}
+
+.report-table th,
+.report-table td {
+  padding: 11px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-size: 13px;
+}
+
+.report-table th {
+  background: #f4f8f6;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.no-data {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+@media (max-width: 1200px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  body {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .main-content {
+    margin-right: 0;
+    padding: 16px;
+    padding-top: 16px;
+  }
+
+  .header {
+    position: static;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-logo-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .brand-logo {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 700px) {
+  .report-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px;
+  }
+
+  .header-center h1 {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo-wrap">
+      <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+    </div>
+    <h1>PEF</h1>
+    <p>Palestinian Environmental Friends</p>
+  </div>
+
+  <nav class="menu">
+    <a href="dashboard.html" data-permission="can_dashboard">لوحة التحكم</a>
+
+    <div class="dropdown-group" id="adminDropdownGroup">
+      <button type="button" class="dropdown-toggle active" id="adminDropdownToggle">
+        <span>الإدارة</span>
+        <span class="dropdown-arrow">⌄</span>
+      </button>
+
+      <div class="dropdown-menu" id="adminDropdownMenu">
+        <a href="users.html" data-permission="can_users" data-admin-link="true">إدارة المستخدمين</a>
+        <a href="permissions.html" data-permission="can_permissions" data-admin-link="true">إدارة الصلاحيات</a>
+        <a href="projects.html" class="active" data-permission="can_projects" data-admin-link="true">إدارة المشاريع</a>
+        <a href="financial-transactions.html" data-permission="can_financial_transactions" data-admin-link="true">إدارة المعاملات المالية</a>
+      </div>
+    </div>
+
+    <a href="tasks.html" data-permission="can_tasks">المهام</a>
+    <a href="activity-log.html" data-permission="can_activity_log">سجل النشاطات</a>
+  </nav>
+</aside>
+
+<main class="main-content">
+
+  <div class="header">
+    <div class="header-box">
+      <div class="label">التاريخ والوقت</div>
+      <div class="value" id="datetime">--</div>
+    </div>
+
+    <div class="header-center">
+      <h1>نظام الأرشفة المالية</h1>
+      <p>Financial Archiving System</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <div class="welcome-text">
+      <h2 id="username">مرحبًا، المستخدم 👋</h2>
+      <p>يمكنك من هذه الصفحة إضافة المشاريع، متابعة حالتها، وعرض بيانات كل مشروع بشكل منظم.</p>
+      <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <div class="section-header">
+      <div class="section-title">
+        <h3>إدارة المشاريع</h3>
+        <p>إضافة ومتابعة المشاريع وربطها لاحقًا بالسندات والتقارير</p>
+      </div>
+
+      <button class="add-btn" onclick="openAddModal()">+ إضافة مشروع جديد</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>إجمالي المشاريع</h4>
+        <div class="number" id="totalProjects">0</div>
+      </div>
+
+      <div class="stat-card">
+        <h4>المشاريع النشطة</h4>
+        <div class="number" id="activeProjects">0</div>
+      </div>
+
+      <div class="stat-card">
+        <h4>المشاريع المنتهية</h4>
+        <div class="number" id="endedProjects">0</div>
+      </div>
+
+      <div class="stat-card">
+        <h4>المشاريع قيد التنفيذ</h4>
+        <div class="number" id="pendingProjects">0</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <select id="projectFilter"></select>
+      <button class="filter-btn" onclick="applyFilter()">تطبيق الفلترة</button>
+      <button class="filter-btn" onclick="showFilteredReport()">عرض تقرير حسب الفلترة</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>كود المشروع</th>
+            <th>منسق المشروع</th>
+            <th>البيانات</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="projectsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">إضافة مشروع جديد</h3>
+      <button class="close-btn" onclick="closeProjectModal()" type="button">×</button>
+    </div>
+
+    <form id="projectForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="recordDate">التاريخ</label>
+          <input type="date" id="recordDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectCode">كود المشروع</label>
+          <input type="text" id="projectCode" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectNameAr">اسم المشروع بالعربي</label>
+          <input type="text" id="projectNameAr" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectNameEn">اسم المشروع بالإنجليزي</label>
+          <input type="text" id="projectNameEn">
+        </div>
+
+        <div class="form-group">
+          <label for="projectCoordinator">اسم المنسق</label>
+          <input type="text" id="projectCoordinator" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectCloudLink">رابط المشروع ع الكلاود</label>
+          <input type="text" id="projectCloudLink" placeholder="ضع الرابط هنا">
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">تاريخ بداية المشروع</label>
+          <input type="date" id="startDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">تاريخ نهاية المشروع</label>
+          <input type="date" id="endDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="projectDepartment">القسم</label>
+          <select id="projectDepartment" required>
+            <option value="">اختر القسم</option>
+            <option value="قسم المالية">قسم المالية</option>
+            <option value="قسم البرامج">قسم البرامج</option>
+            <option value="HR">HR</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="projectStatus">حالة المشروع</label>
+          <select id="projectStatus" required>
+            <option value="">اختر الحالة</option>
+            <option value="نشط">نشط</option>
+            <option value="منتهي">منتهي</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label for="projectNotes">ملاحظات إن وجدت</label>
+          <textarea id="projectNotes" placeholder="اكتب ملاحظات إن وجدت"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="save-btn" id="saveProjectBtn">حفظ المشروع</button>
+        <button type="button" class="cancel-btn" onclick="closeProjectModal()">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>بيانات المشروع</h3>
+      <button class="close-btn" onclick="closeDetailsModal()" type="button">×</button>
+    </div>
+
+    <div class="report-box" id="detailsContent"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="save-btn" onclick="printCurrentDetails()">طباعة</button>
+      <button type="button" class="cancel-btn" onclick="closeDetailsModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="filterReportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>تقرير المشاريع</h3>
+      <button class="close-btn" onclick="closeFilterReportModal()" type="button">×</button>
+    </div>
+
+    <div class="report-box" id="filterReportContent"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="save-btn" onclick="printFilteredReport()">طباعة التقرير</button>
+      <button type="button" class="cancel-btn" onclick="closeFilterReportModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const CURRENT_USER_KEY = "fas_current_user";
+
+const pageRedirectMap = {
+  can_dashboard: "dashboard.html",
+  can_users: "users.html",
+  can_projects: "projects.html",
+  can_financial_transactions: "financial-transactions.html",
+  can_tasks: "tasks.html",
+  can_reports: "reports.html",
+  can_activity_log: "activity-log.html",
+  can_notifications: "notifications.html",
+  can_settings: "settings.html",
+  can_permissions: "permissions.html"
+};
+
+let projects = [];
+let filteredProjects = [];
+let editingProjectId = null;
+let currentPrintedDetails = "";
+let currentFilteredReport = "";
+
+function updateTime() {
+  const now = new Date();
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const day = days[now.getDay()];
+  const date = now.toLocaleDateString("ar-EG");
+  const time = now.toLocaleTimeString("ar-EG");
+  const datetimeEl = document.getElementById("datetime");
+
+  if (datetimeEl) {
+    datetimeEl.innerHTML = `${day}<br>${date} | ${time}`;
+  }
+}
+
+function getStoredUserFromKey(storageObj, key) {
+  try {
+    const raw = storageObj.getItem(key);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch (error) {
+    return null;
+  }
+}
+
+function getCurrentUser() {
+  const possibleKeys = ["fas_current_user", "currentUser", "loggedInUser", "user"];
+
+  for (const key of possibleKeys) {
+    const fromLocal = getStoredUserFromKey(localStorage, key);
+    if (fromLocal) return fromLocal;
+
+    const fromSession = getStoredUserFromKey(sessionStorage, key);
+    if (fromSession) return fromSession;
+  }
+
+  return null;
+}
+
+async function addActivityLogToSupabase(type, action, details, userData = null) {
+  try {
+    const currentUser = userData || getCurrentUser() || {};
+    const payload = {
+      type: type || "default",
+      action: action || "نشاط جديد",
+      details: details || "",
+      user_name: currentUser.user_name || currentUser.username || "",
+      full_name: currentUser.full_name || currentUser.fullName || extractUserName(currentUser) || "مستخدم غير معروف",
+      role: currentUser.role || currentUser.user_role || ""
+    };
+
+    const { error } = await supabaseClient
+      .from("activity_logs")
+      .insert([payload]);
+
+    if (error) {
+      console.error("خطأ أثناء حفظ النشاط في Supabase:", error);
+    }
+  } catch (error) {
+    console.error("خطأ عام أثناء حفظ النشاط:", error);
+  }
+}
+
+function extractUserName(user) {
+  if (!user || typeof user !== "object") return "";
+
+  if (user.full_name) return user.full_name;
+  if (user.fullName) return user.fullName;
+
+  const fullName = [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ");
+
+  return fullName || user.user_name || user.userName || user.username || user.name || user.email || "";
+}
+
+function getUserRoleLabel(user) {
+  if (!user) return "غير محدد";
+  return user.role || user.user_role || "مستخدم النظام";
+}
+
+function normalizeText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function normalizeProjectRow(row) {
+  return {
+    id: row.id,
+    recordDate: row.record_date || "",
+    projectCode: row.project_code || "",
+    projectNameAr: row.project_name_ar || "",
+    projectNameEn: row.project_name_en || "",
+    projectCoordinator: row.project_coordinator || "",
+    projectCloudLink: row.project_cloud_link || "",
+    startDate: row.start_date || "",
+    endDate: row.end_date || "",
+    projectDepartment: row.project_department || "",
+    projectStatus: row.project_status || "",
+    projectNotes: row.project_notes || ""
+  };
+}
+
+function applyCurrentUserName() {
+  const usernameElement = document.getElementById("username");
+  const userRoleElement = document.getElementById("userRole");
+  if (!usernameElement) return;
+
+  const currentUser = getCurrentUser();
+  const displayName = extractUserName(currentUser);
+
+  usernameElement.innerHTML = displayName
+    ? `مرحبًا، ${displayName} 👋`
+    : `مرحبًا، المستخدم 👋`;
+
+  if (userRoleElement) {
+    userRoleElement.textContent = `الدور الوظيفي: ${getUserRoleLabel(currentUser)}`;
+  }
+}
+
+function redirectToLogin() {
+  window.location.replace("index.html");
+}
+
+async function logoutUser() {
+  try {
+    const currentUser = getCurrentUser();
+
+    await addActivityLogToSupabase(
+      "logout",
+      "تسجيل خروج",
+      `تم تسجيل الخروج من صفحة إدارة المشاريع بواسطة ${extractUserName(currentUser) || "مستخدم"}.`,
+      currentUser || {}
+    );
+
+    localStorage.removeItem(CURRENT_USER_KEY);
+    sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
+    redirectToLogin();
+  } catch (error) {
+    console.error("خطأ أثناء تسجيل الخروج:", error);
+    alert("حدث خطأ أثناء تسجيل الخروج");
+    redirectToLogin();
+  }
+}
+
+function hideAllProtectedLinks() {
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    link.classList.add("hidden-link");
+  });
+}
+
+function toggleAdminDropdown(forceOpen = null) {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+  group.classList.toggle("open", shouldOpen);
+}
+
+function updateAdminDropdownVisibility() {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+    .filter(link => !link.classList.contains("hidden-link"));
+
+  if (visibleAdminLinks.length === 0) {
+    group.classList.add("hidden-link");
+  } else {
+    group.classList.remove("hidden-link");
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "projects.html";
+  const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+  if (isInsideAdmin) {
+    toggleAdminDropdown(true);
+    document.getElementById("adminDropdownToggle")?.classList.add("active");
+    visibleAdminLinks.forEach(link => {
+      if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  } else {
+    document.getElementById("adminDropdownToggle")?.classList.remove("active");
+  }
+}
+
+function applySidebarPermissions(permissionRow) {
+  hideAllProtectedLinks();
+
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    const permissionKey = link.dataset.permission;
+    if (permissionRow && permissionRow[permissionKey]) {
+      link.classList.remove("hidden-link");
+    }
+  });
+
+  updateAdminDropdownVisibility();
+}
+
+function getFirstAllowedPage(permissionRow) {
+  for (const key of Object.keys(pageRedirectMap)) {
+    if (permissionRow[key]) {
+      return pageRedirectMap[key];
+    }
+  }
+  return null;
+}
+
+function buildDefaultPermissionsForUser(currentUser) {
+  const normalizedRole = String(currentUser?.role || "").trim().toLowerCase();
+  const exactRole = String(currentUser?.role || "").trim();
+
+  const isAdmin =
+    ["المدير التنفيذي", "المدير", "مسؤول الأرشيف"].includes(exactRole) ||
+    ["admin", "super admin", "super_admin"].includes(normalizedRole);
+
+  if (isAdmin) {
+    return {
+      can_dashboard: true,
+      can_users: true,
+      can_projects: true,
+      can_financial_transactions: true,
+      can_tasks: true,
+      can_reports: true,
+      can_activity_log: true,
+      can_notifications: true,
+      can_settings: true,
+      can_permissions: true
+    };
+  }
+
+  return {
+    can_dashboard: true,
+    can_users: false,
+    can_projects: false,
+    can_financial_transactions: false,
+    can_tasks: false,
+    can_reports: false,
+    can_activity_log: false,
+    can_notifications: false,
+    can_settings: false,
+    can_permissions: false
+  };
+}
+
+async function getPermissionRowForUser(currentUser) {
+  if (!currentUser) return null;
+
+  const userName = currentUser.user_name || currentUser.username || "";
+  const userId = currentUser.id ?? null;
+
+  let query = supabaseClient
+    .from("permissions")
+    .select("*")
+    .limit(1);
+
+  if (userName) {
+    query = query.eq("user_name", userName);
+  } else if (userId !== null) {
+    query = query.eq("user_id", userId);
+  } else {
+    return null;
+  }
+
+  const { data, error } = await query.maybeSingle();
+
+  if (error) {
+    console.error("خطأ في تحميل الصلاحيات:", error);
+    return null;
+  }
+
+  return data || null;
+}
+
+async function enforcePageAccess() {
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) {
+    redirectToLogin();
+    return false;
+  }
+
+  let permissionRow = await getPermissionRowForUser(currentUser);
+
+  if (!permissionRow) {
+    permissionRow = buildDefaultPermissionsForUser(currentUser);
+  }
+
+  applySidebarPermissions(permissionRow);
+
+  if (!permissionRow.can_projects) {
+    const firstAllowedPage = getFirstAllowedPage(permissionRow);
+
+    if (firstAllowedPage) {
+      window.location.replace(firstAllowedPage);
+    } else {
+      logoutUser();
+    }
+    return false;
+  }
+
+  return true;
+}
+
+function setTodayDate() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+  document.getElementById("recordDate").value = `${yyyy}-${mm}-${dd}`;
+}
+
+function setSaveButtonState(isLoading) {
+  const btn = document.getElementById("saveProjectBtn");
+  if (!btn) return;
+  btn.disabled = isLoading;
+  btn.textContent = isLoading ? "جاري الحفظ..." : "حفظ المشروع";
+}
+
+async function fetchProjectsFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("projects")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("خطأ في تحميل المشاريع:", error);
+    throw error;
+  }
+
+  return Array.isArray(data) ? data.map(normalizeProjectRow) : [];
+}
+
+function buildProjectPayload() {
+  return {
+    record_date: document.getElementById("recordDate").value,
+    project_code: document.getElementById("projectCode").value.trim(),
+    project_name_ar: document.getElementById("projectNameAr").value.trim(),
+    project_name_en: document.getElementById("projectNameEn").value.trim() || null,
+    project_coordinator: document.getElementById("projectCoordinator").value.trim(),
+    project_cloud_link: document.getElementById("projectCloudLink").value.trim() || null,
+    start_date: document.getElementById("startDate").value,
+    end_date: document.getElementById("endDate").value,
+    project_department: document.getElementById("projectDepartment").value,
+    project_status: document.getElementById("projectStatus").value,
+    project_notes: document.getElementById("projectNotes").value.trim() || null
+  };
+}
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+function renderTable(data = projects) {
+  const tbody = document.getElementById("projectsTableBody");
+  tbody.innerHTML = "";
+
+  if (!data.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" style="text-align:center; padding:20px; font-weight:700;">لا توجد مشاريع حالياً</td>
+      </tr>
+    `;
+    return;
+  }
+
+  data.forEach((project, index) => {
+    const row = `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHtml(project.projectCode)}</td>
+        <td>${escapeHtml(project.projectCoordinator)}</td>
+        <td>
+          <button class="data-btn" type="button" onclick="showDetails(${project.id})">البيانات</button>
+        </td>
+        <td>
+          <div class="actions">
+            <button class="btn-edit" type="button" onclick="editProject(${project.id})">✏️</button>
+            <button class="btn-delete" type="button" onclick="deleteProject(${project.id})">🗑️</button>
+            <button class="btn-print" type="button" onclick="printProject(${project.id})">🖨️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+    tbody.insertAdjacentHTML("beforeend", row);
+  });
+}
+
+function updateStats() {
+  document.getElementById("totalProjects").textContent = projects.length;
+  document.getElementById("activeProjects").textContent = projects.filter(p => p.projectStatus === "نشط").length;
+  document.getElementById("endedProjects").textContent = projects.filter(p => p.projectStatus === "منتهي").length;
+  document.getElementById("pendingProjects").textContent = projects.filter(p => p.projectStatus === "قيد التنفيذ").length;
+}
+
+function populateFilter() {
+  const filter = document.getElementById("projectFilter");
+  const currentValue = filter.value;
+  filter.innerHTML = `<option value="all">كل المشاريع</option>`;
+
+  projects.forEach(project => {
+    filter.innerHTML += `<option value="${project.id}">${escapeHtml(project.projectCode)}</option>`;
+  });
+
+  filter.value = projects.some(p => String(p.id) === currentValue) ? currentValue : "all";
+}
+
+function applyFilter() {
+  const filterValue = document.getElementById("projectFilter").value;
+  filteredProjects = filterValue === "all"
+    ? [...projects]
+    : projects.filter(project => String(project.id) === filterValue);
+
+  renderTable(filteredProjects);
+}
+
+function openAddModal() {
+  editingProjectId = null;
+  document.getElementById("modalTitle").textContent = "إضافة مشروع جديد";
+  document.getElementById("projectForm").reset();
+  setTodayDate();
+  document.getElementById("projectModal").style.display = "flex";
+}
+
+function closeProjectModal() {
+  document.getElementById("projectModal").style.display = "none";
+  document.getElementById("projectForm").reset();
+  editingProjectId = null;
+  setSaveButtonState(false);
+}
+
+function closeDetailsModal() {
+  document.getElementById("detailsModal").style.display = "none";
+}
+
+function closeFilterReportModal() {
+  document.getElementById("filterReportModal").style.display = "none";
+}
+
+function showDetails(id) {
+  const project = projects.find(p => p.id === id);
+  if (!project) return;
+
+  currentPrintedDetails = `
+    <div class="report-row"><div class="report-label">التاريخ</div><div class="report-value">${escapeHtml(project.recordDate)}</div></div>
+    <div class="report-row"><div class="report-label">كود المشروع</div><div class="report-value">${escapeHtml(project.projectCode)}</div></div>
+    <div class="report-row"><div class="report-label">اسم المشروع بالعربي</div><div class="report-value">${escapeHtml(project.projectNameAr)}</div></div>
+    <div class="report-row"><div class="report-label">اسم المشروع بالإنجليزي</div><div class="report-value">${escapeHtml(project.projectNameEn || "-")}</div></div>
+    <div class="report-row"><div class="report-label">اسم المنسق</div><div class="report-value">${escapeHtml(project.projectCoordinator)}</div></div>
+    <div class="report-row"><div class="report-label">رابط المشروع ع الكلاود</div><div class="report-value">${escapeHtml(project.projectCloudLink || "-")}</div></div>
+    <div class="report-row"><div class="report-label">تاريخ بداية المشروع</div><div class="report-value">${escapeHtml(project.startDate)}</div></div>
+    <div class="report-row"><div class="report-label">تاريخ نهاية المشروع</div><div class="report-value">${escapeHtml(project.endDate)}</div></div>
+    <div class="report-row"><div class="report-label">القسم</div><div class="report-value">${escapeHtml(project.projectDepartment)}</div></div>
+    <div class="report-row"><div class="report-label">حالة المشروع</div><div class="report-value">${escapeHtml(project.projectStatus)}</div></div>
+    <div class="report-row"><div class="report-label">الملاحظات</div><div class="report-value">${escapeHtml(project.projectNotes || "-")}</div></div>
+  `;
+
+  document.getElementById("detailsContent").innerHTML = currentPrintedDetails;
+  document.getElementById("detailsModal").style.display = "flex";
+}
+
+function editProject(id) {
+  const project = projects.find(p => p.id === id);
+  if (!project) return;
+
+  editingProjectId = id;
+  document.getElementById("modalTitle").textContent = "تعديل المشروع";
+  document.getElementById("recordDate").value = project.recordDate;
+  document.getElementById("projectCode").value = project.projectCode;
+  document.getElementById("projectNameAr").value = project.projectNameAr;
+  document.getElementById("projectNameEn").value = project.projectNameEn || "";
+  document.getElementById("projectCoordinator").value = project.projectCoordinator;
+  document.getElementById("projectCloudLink").value = project.projectCloudLink || "";
+  document.getElementById("startDate").value = project.startDate;
+  document.getElementById("endDate").value = project.endDate;
+  document.getElementById("projectDepartment").value = project.projectDepartment;
+  document.getElementById("projectStatus").value = project.projectStatus;
+  document.getElementById("projectNotes").value = project.projectNotes || "";
+  document.getElementById("projectModal").style.display = "flex";
+}
+
+async function deleteProject(id) {
+  const projectToDelete = projects.find(project => project.id === id);
+  if (!projectToDelete) return;
+
+  const confirmed = confirm("هل أنت متأكد من حذف هذا المشروع؟");
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("projects")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("خطأ أثناء حذف المشروع:", error);
+    alert("حدث خطأ أثناء حذف المشروع.");
+    return;
+  }
+
+  await addActivityLogToSupabase(
+    "delete",
+    "حذف مشروع",
+    `تم حذف المشروع ${projectToDelete.projectCode} - ${projectToDelete.projectNameAr} من النظام.`
+  );
+
+  await refreshProjectsUI();
+}
+
+function printProject(id) {
+  const project = projects.find(p => p.id === id);
+  if (!project) return;
+
+  const printWindow = window.open("", "", "width=900,height=700");
+  printWindow.document.write(`
+    <html dir="rtl" lang="ar">
+    <head>
+      <title>طباعة بيانات المشروع</title>
+      <style>
+        body { font-family: Arial, sans-serif; direction: rtl; padding: 30px; }
+        h2 { margin-bottom: 20px; }
+        .row { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #ddd; }
+        .label { font-weight: bold; margin-left: 8px; }
+      </style>
+    </head>
+    <body>
+      <h2>تقرير بيانات المشروع</h2>
+      <div class="row"><span class="label">التاريخ:</span> ${escapeHtml(project.recordDate)}</div>
+      <div class="row"><span class="label">كود المشروع:</span> ${escapeHtml(project.projectCode)}</div>
+      <div class="row"><span class="label">اسم المشروع بالعربي:</span> ${escapeHtml(project.projectNameAr)}</div>
+      <div class="row"><span class="label">اسم المشروع بالإنجليزي:</span> ${escapeHtml(project.projectNameEn || "-")}</div>
+      <div class="row"><span class="label">اسم المنسق:</span> ${escapeHtml(project.projectCoordinator)}</div>
+      <div class="row"><span class="label">رابط المشروع ع الكلاود:</span> ${escapeHtml(project.projectCloudLink || "-")}</div>
+      <div class="row"><span class="label">تاريخ بداية المشروع:</span> ${escapeHtml(project.startDate)}</div>
+      <div class="row"><span class="label">تاريخ نهاية المشروع:</span> ${escapeHtml(project.endDate)}</div>
+      <div class="row"><span class="label">القسم:</span> ${escapeHtml(project.projectDepartment)}</div>
+      <div class="row"><span class="label">حالة المشروع:</span> ${escapeHtml(project.projectStatus)}</div>
+      <div class="row"><span class="label">الملاحظات:</span> ${escapeHtml(project.projectNotes || "-")}</div>
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function printCurrentDetails() {
+  const printWindow = window.open("", "", "width=900,height=700");
+  printWindow.document.write(`
+    <html dir="rtl" lang="ar">
+    <head>
+      <title>طباعة بيانات المشروع</title>
+      <style>
+        body { font-family: Arial, sans-serif; direction: rtl; padding: 30px; }
+        h2 { margin-bottom: 20px; }
+        .report-row { display:flex; justify-content:space-between; gap:20px; padding:10px 0; border-bottom:1px solid #ddd; }
+        .report-label { font-weight:bold; }
+      </style>
+    </head>
+    <body>
+      <h2>بيانات المشروع</h2>
+      ${currentPrintedDetails}
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function showFilteredReport() {
+  const filterValue = document.getElementById("projectFilter").value;
+  const reportProjects = filterValue === "all"
+    ? [...projects]
+    : projects.filter(project => String(project.id) === filterValue);
+
+  if (!reportProjects.length) {
+    currentFilteredReport = `<div class="no-data">لا توجد بيانات للعرض</div>`;
+    document.getElementById("filterReportContent").innerHTML = currentFilteredReport;
+    document.getElementById("filterReportModal").style.display = "flex";
+    return;
+  }
+
+  currentFilteredReport = `
+    <div class="report-table-wrapper">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>التاريخ</th>
+            <th>كود المشروع</th>
+            <th>اسم المشروع بالعربي</th>
+            <th>اسم المشروع بالإنجليزي</th>
+            <th>اسم المنسق</th>
+            <th>رابط المشروع ع الكلاود</th>
+            <th>تاريخ البداية</th>
+            <th>تاريخ النهاية</th>
+            <th>القسم</th>
+            <th>الحالة</th>
+            <th>الملاحظات</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${reportProjects.map((project, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${escapeHtml(project.recordDate)}</td>
+              <td>${escapeHtml(project.projectCode)}</td>
+              <td>${escapeHtml(project.projectNameAr)}</td>
+              <td>${escapeHtml(project.projectNameEn || "-")}</td>
+              <td>${escapeHtml(project.projectCoordinator)}</td>
+              <td>${escapeHtml(project.projectCloudLink || "-")}</td>
+              <td>${escapeHtml(project.startDate)}</td>
+              <td>${escapeHtml(project.endDate)}</td>
+              <td>${escapeHtml(project.projectDepartment)}</td>
+              <td>${escapeHtml(project.projectStatus)}</td>
+              <td>${escapeHtml(project.projectNotes || "-")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById("filterReportContent").innerHTML = currentFilteredReport;
+  document.getElementById("filterReportModal").style.display = "flex";
+}
+
+function printFilteredReport() {
+  const printWindow = window.open("", "", "width=1200,height=700");
+  printWindow.document.write(`
+    <html dir="rtl" lang="ar">
+    <head>
+      <title>طباعة تقرير المشاريع</title>
+      <style>
+        body { font-family: Arial, sans-serif; direction: rtl; padding: 30px; }
+        h2 { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: right; font-size: 13px; }
+        th { background: #f3f7f5; }
+        .no-data { text-align:center; padding:20px; }
+      </style>
+    </head>
+    <body>
+      <h2>تقرير المشاريع حسب الفلترة</h2>
+      ${currentFilteredReport}
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+async function refreshProjectsUI() {
+  try {
+    projects = await fetchProjectsFromSupabase();
+    filteredProjects = [...projects];
+    renderTable(projects);
+    updateStats();
+    populateFilter();
+  } catch (error) {
+    alert("حدث خطأ أثناء تحميل المشاريع من قاعدة البيانات.");
+  }
+}
+
+document.getElementById("projectForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  setSaveButtonState(true);
+
+  try {
+    const payload = buildProjectPayload();
+
+    if (
+      !payload.record_date ||
+      !payload.project_code ||
+      !payload.project_name_ar ||
+      !payload.project_coordinator ||
+      !payload.start_date ||
+      !payload.end_date ||
+      !payload.project_department ||
+      !payload.project_status
+    ) {
+      alert("يرجى تعبئة الحقول المطلوبة.");
+      return;
+    }
+
+    if (payload.end_date < payload.start_date) {
+      alert("تاريخ نهاية المشروع يجب أن يكون بعد أو يساوي تاريخ البداية.");
+      return;
+    }
+
+    const duplicateProjectCode = projects.find(project =>
+      project.projectCode.trim().toLowerCase() === payload.project_code.toLowerCase() &&
+      project.id !== editingProjectId
+    );
+
+    if (duplicateProjectCode) {
+      alert("كود المشروع موجود مسبقًا، يرجى إدخال كود مختلف.");
+      return;
+    }
+
+    if (editingProjectId) {
+      const previousProject = projects.find(project => project.id === editingProjectId);
+
+      const { error } = await supabaseClient
+        .from("projects")
+        .update(payload)
+        .eq("id", editingProjectId);
+
+      if (error) {
+        console.error("خطأ أثناء تعديل المشروع:", error);
+        alert("حدث خطأ أثناء تعديل المشروع.");
+        return;
+      }
+
+      await addActivityLogToSupabase(
+        "edit",
+        "تعديل مشروع",
+        `تم تعديل بيانات المشروع ${previousProject?.projectCode || payload.project_code} - ${previousProject?.projectNameAr || payload.project_name_ar}.`
+      );
+    } else {
+      const { error } = await supabaseClient
+        .from("projects")
+        .insert([payload]);
+
+      if (error) {
+        console.error("خطأ أثناء إضافة المشروع:", error);
+        alert("حدث خطأ أثناء إضافة المشروع.");
+        return;
+      }
+
+      await addActivityLogToSupabase(
+        "add",
+        "إضافة مشروع",
+        `تمت إضافة مشروع جديد ${payload.project_code} - ${payload.project_name_ar} إلى النظام.`
+      );
+    }
+
+    closeProjectModal();
+    await refreshProjectsUI();
+  } catch (err) {
+    console.error("Unexpected save error:", err);
+    alert("حدث خطأ غير متوقع أثناء حفظ المشروع.");
+  } finally {
+    setSaveButtonState(false);
+  }
+});
+
+document.getElementById("projectModal").addEventListener("click", function(e) {
+  if (e.target === this) closeProjectModal();
+});
+
+document.getElementById("detailsModal").addEventListener("click", function(e) {
+  if (e.target === this) closeDetailsModal();
+});
+
+document.getElementById("filterReportModal").addEventListener("click", function(e) {
+  if (e.target === this) closeFilterReportModal();
+});
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function (e) {
+      e.preventDefault();
+      await logoutUser();
+    });
+  }
+
+  if (adminDropdownToggle) {
+    adminDropdownToggle.addEventListener("click", function () {
+      toggleAdminDropdown();
+      this.classList.toggle("active");
+    });
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+  applyCurrentUserName();
+
+  const canOpen = await enforcePageAccess();
+  if (!canOpen) return;
+
+  await refreshProjectsUI();
+});
+</script>
+
+</body>
+</html>

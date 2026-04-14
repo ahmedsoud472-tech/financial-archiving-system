@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>إدارة المستخدمين - Financial Archiving System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #355f50;
+  --sidebar-bg-dark: #2c5144;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255,255,255,0.16);
+  --sidebar-active: rgba(255,255,255,0.24);
+
+  --green: #4f7d6a;
+  --green-dark: #2b4b3f;
+  --green-light: #eef7f3;
+  --green-soft: #dfeee7;
+
+  --blue-soft: #eef4fb;
+  --blue-border: #dbe7f5;
+  --blue-text: #54708b;
+
+  --danger-soft: #fff1f1;
+  --danger-border: #f1d1d1;
+  --danger-text: #b95d5d;
+
+  --warning-soft: #fff8eb;
+  --warning-border: #f1e0b4;
+  --warning-text: #9b7a21;
+
+  --info-soft: #eef6ff;
+  --info-border: #d5e6fb;
+  --info-text: #4e6f95;
+
+  --bg: #f7f9fb;
+  --card: #ffffff;
+  --text: #23313b;
+  --text-soft: #5b6a74;
+  --border: #e4e9ee;
+
+  --shadow: 0 8px 25px rgba(0,0,0,0.05);
+  --shadow-soft: 0 10px 24px rgba(40, 67, 56, 0.06);
+  --radius: 18px;
+
+  --primary: #4f7d6a;
+  --primary-dark: #2b4b3f;
+  --primary-light: #eef7f3;
+
+  --sidebar-width: 265px;
+  --page-gap: 22px;
+  --header-height: 104px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+  padding: 22px 16px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.brand {
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand-logo-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  backdrop-filter: blur(4px);
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.menu { margin-top: 18px; }
+
+.menu a,
+.dropdown-toggle {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  border: none;
+  background: transparent;
+  font-family: "Tajawal", sans-serif;
+  text-align: right;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.dropdown-toggle:hover {
+  background: var(--sidebar-hover);
+  transform: translateX(-2px);
+}
+
+.menu a.active,
+.dropdown-toggle.active {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.dropdown-group { margin-bottom: 8px; }
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  transition: transform 0.25s ease;
+}
+
+.dropdown-group.open .dropdown-arrow { transform: rotate(180deg); }
+
+.dropdown-menu {
+  display: none;
+  padding-right: 10px;
+  margin-top: 4px;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  margin-right: 6px;
+}
+
+.dropdown-group.open .dropdown-menu { display: block; }
+
+.dropdown-menu a {
+  font-size: 12px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.hidden-link { display: none !important; }
+
+.main-content {
+  min-width: 0;
+  padding: var(--page-gap);
+  margin-right: calc(var(--sidebar-width) + var(--page-gap));
+  padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+}
+
+.header {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 180px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  position: fixed;
+  top: var(--page-gap);
+  right: calc(var(--sidebar-width) + var(--page-gap));
+  left: var(--page-gap);
+  z-index: 1500;
+}
+
+.header-box {
+  background: #f7faf8;
+  border: 1px solid #e2ebe6;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.header-box .value {
+  font-size: 13px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.header-center { text-align: center; }
+
+.header-center h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-dark);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-center p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #587065;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.logout-btn {
+  background: #f3f8f5;
+  border: 1px solid #d7e5de;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-align: center;
+  font-family: "Tajawal", sans-serif;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #e7f1ec;
+  transform: translateY(-1px);
+}
+
+.welcome {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid #dcefe8;
+  box-shadow: var(--shadow-soft);
+}
+
+.welcome-text h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.welcome-text p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5f6f78;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.user-role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid #d8e7df;
+  border-radius: 999px;
+}
+
+.section-box {
+  background: var(--card);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  margin-top: 18px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.section-title h3 {
+  margin: 0;
+  font-size: 20px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.section-title p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.add-btn,
+.save-btn {
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  box-shadow: 0 8px 16px rgba(79, 125, 106, 0.15);
+}
+
+.add-btn:hover,
+.save-btn:hover { transform: translateY(-2px); }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 16px 16px 14px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  min-height: 110px;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+}
+
+.stat-card h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.stat-card .number {
+  margin-top: 10px;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--green-dark);
+}
+
+.filter-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-row select,
+.filter-row button {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.filter-row select {
+  background: #fff;
+  min-width: 220px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.filter-btn {
+  background: #edf7f3;
+  color: var(--green-dark);
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+  border: none;
+}
+
+.filter-btn:hover { background: #e3f2ec; }
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 850px;
+  background: #fff;
+}
+
+table th,
+table td {
+  padding: 12px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+table th {
+  background: #f3f7f5;
+  color: var(--text);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+table tbody tr:hover { background: #fbfcfc; }
+
+.data-btn {
+  background: #eef7f3;
+  color: var(--green-dark);
+  border: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.actions button {
+  border: none;
+  padding: 7px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  transition: 0.2s ease;
+}
+
+.btn-edit {
+  background: #eef7f3;
+  color: var(--green-dark);
+}
+
+.btn-delete {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.btn-print {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+  border: 1px solid var(--blue-border);
+}
+
+.actions button:hover,
+.data-btn:hover { transform: translateY(-1px); }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 49, 59, 0.42);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 18px;
+}
+
+.modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 940px;
+  border-radius: 18px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.14);
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 19px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.close-btn {
+  background: #f3f6f8;
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 18px;
+  cursor: pointer;
+  color: #6b7b88;
+  font-weight: bold;
+  font-family: inherit;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.form-group input,
+.form-group select {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  background: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #b9d3c7;
+  box-shadow: 0 0 0 3px rgba(79, 125, 106, 0.08);
+}
+
+.modal-actions {
+  margin-top: 18px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.cancel-btn {
+  background: #f3f6f8;
+  color: #5f6f7c;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.report-box {
+  background: #f9fbfc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  line-height: 1.9;
+}
+
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #eef2f5;
+  padding: 7px 0;
+}
+
+.report-row:last-child { border-bottom: none; }
+
+.report-label {
+  font-weight: 800;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.report-value {
+  color: var(--text-soft);
+  text-align: left;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.report-table-wrapper { overflow-x: auto; }
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+.report-table th,
+.report-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  font-size: 13px;
+}
+
+.report-table th {
+  background: #f3f7f5;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.no-data {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 980px) {
+  body { display: block; }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .main-content {
+    margin-right: 0;
+    padding: 16px;
+    padding-top: 16px;
+  }
+
+  .header {
+    position: static;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr; }
+
+  .brand-logo-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .brand-logo {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content { padding: 14px; }
+  .header-center h1 { font-size: 22px; }
+
+  .filter-row { flex-direction: column; }
+
+  .filter-row select,
+  .filter-row button { width: 100%; }
+
+  .section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-btn { width: 100%; }
+
+  .report-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .modal { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo-wrap">
+      <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+    </div>
+    <h1>PEF</h1>
+    <p>Palestinian Environmental Friends</p>
+  </div>
+
+  <nav class="menu">
+    <a href="dashboard.html" data-permission="can_dashboard">لوحة التحكم</a>
+
+    <div class="dropdown-group" id="adminDropdownGroup">
+      <button type="button" class="dropdown-toggle active" id="adminDropdownToggle">
+        <span>الإدارة</span>
+        <span class="dropdown-arrow">⌄</span>
+      </button>
+
+      <div class="dropdown-menu" id="adminDropdownMenu">
+        <a href="users.html" class="active" data-permission="can_users" data-admin-link="true">إدارة المستخدمين</a>
+        <a href="permissions.html" data-permission="can_permissions" data-admin-link="true">إدارة الصلاحيات</a>
+        <a href="projects.html" data-permission="can_projects" data-admin-link="true">إدارة المشاريع</a>
+        <a href="financial-transactions.html" data-permission="can_financial_transactions" data-admin-link="true">إدارة المعاملات المالية</a>
+      </div>
+    </div>
+
+    <a href="tasks.html" data-permission="can_tasks">المهام</a>
+    <a href="activity-log.html" data-permission="can_activity_log">سجل النشاطات</a>
+  </nav>
+</aside>
+
+<main class="main-content">
+
+  <div class="header">
+    <div class="header-box">
+      <div class="label">التاريخ والوقت</div>
+      <div class="value" id="datetime">--</div>
+    </div>
+
+    <div class="header-center">
+      <h1>نظام الأرشفة المالية</h1>
+      <p>Financial Archiving System</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <div class="welcome-text">
+      <h2 id="username">مرحبًا، محمد 👋</h2>
+      <p>يمكنك من هذه الصفحة إدارة المستخدمين، إضافة حسابات جديدة، ومتابعة الأدوار وحالة الحسابات.</p>
+      <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+    </div>
+  </div>
+
+  <div class="section-box">
+    <div class="section-header">
+      <div class="section-title">
+        <h3>إدارة المستخدمين</h3>
+        <p>إضافة ومتابعة حسابات المستخدمين داخل النظام</p>
+      </div>
+
+      <button class="add-btn" onclick="openAddModal()">+ إضافة مستخدم جديد</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h4>إجمالي المستخدمين</h4>
+        <div class="number" id="totalUsers">0</div>
+      </div>
+
+      <div class="stat-card">
+        <h4>المستخدمون النشطون</h4>
+        <div class="number" id="activeUsers">0</div>
+      </div>
+
+      <div class="stat-card">
+        <h4>المستخدمون غير النشطين</h4>
+        <div class="number" id="inactiveUsers">0</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <select id="userFilter"></select>
+      <button class="filter-btn" onclick="applyFilter()">تطبيق الفلترة</button>
+      <button class="filter-btn" onclick="showFilteredReport()">عرض تقرير حسب الفلترة</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الاسم الكامل</th>
+            <th>اسم المستخدم</th>
+            <th>كلمة المرور</th>
+            <th>التاريخ</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">إضافة مستخدم جديد</h3>
+      <button class="close-btn" onclick="closeUserModal()" type="button">×</button>
+    </div>
+
+    <form id="userForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="firstName">الاسم</label>
+          <input type="text" id="firstName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="fatherName">اسم الأب</label>
+          <input type="text" id="fatherName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="grandfatherName">اسم الجد</label>
+          <input type="text" id="grandfatherName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="familyName">اسم العائلة</label>
+          <input type="text" id="familyName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="userName">اسم المستخدم</label>
+          <input type="text" id="userName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="nationalId">رقم الهوية</label>
+          <input type="text" id="nationalId" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">رقم الجوال</label>
+          <input type="text" id="phone" required>
+        </div>
+
+        <div class="form-group">
+          <label for="maritalStatus">الحالة الاجتماعية</label>
+          <select id="maritalStatus" required>
+            <option value="">اختر الحالة الاجتماعية</option>
+            <option value="أعزب">أعزب</option>
+            <option value="متزوج">متزوج</option>
+            <option value="مطلق">مطلق</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="text" id="password" required>
+        </div>
+
+        <div class="form-group">
+          <label for="role">الدور</label>
+          <select id="role" required>
+            <option value="">اختر الدور</option>
+            <option value="المدير التنفيذي">المدير التنفيذي</option>
+            <option value="المدير">المدير</option>
+            <option value="مسؤول الأرشيف">مسؤول الأرشيف</option>
+            <option value="الموظف">الموظف</option>
+            <option value="المحاسب">المحاسب</option>
+            <option value="مدخل بيانات">مدخل بيانات</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="status">الحالة</label>
+          <select id="status" required>
+            <option value="">اختر الحالة</option>
+            <option value="نشط">نشط</option>
+            <option value="غير نشط">غير نشط</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="createdDate">التاريخ</label>
+          <input type="date" id="createdDate" required>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="submit" class="save-btn">حفظ المستخدم</button>
+        <button type="button" class="cancel-btn" onclick="closeUserModal()">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="detailsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>بيانات المستخدم</h3>
+      <button class="close-btn" onclick="closeDetailsModal()" type="button">×</button>
+    </div>
+
+    <div class="report-box" id="detailsContent"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="save-btn" onclick="printCurrentDetails()">طباعة</button>
+      <button type="button" class="cancel-btn" onclick="closeDetailsModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="filterReportModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>تقرير المستخدمين</h3>
+      <button class="close-btn" onclick="closeFilterReportModal()" type="button">×</button>
+    </div>
+
+    <div class="report-box" id="filterReportContent"></div>
+
+    <div class="modal-actions">
+      <button type="button" class="save-btn" onclick="printFilteredReport()">طباعة التقرير</button>
+      <button type="button" class="cancel-btn" onclick="closeFilterReportModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const CURRENT_USER_KEY = "fas_current_user";
+const PERMISSIONS_STORAGE_KEYS = ["fas_permissions", "permissions"];
+
+const pageRedirectMap = {
+  can_dashboard: "dashboard.html",
+  can_users: "users.html",
+  can_projects: "projects.html",
+  can_financial_transactions: "financial-transactions.html",
+  can_tasks: "tasks.html",
+  can_reports: "reports.html",
+  can_activity_log: "activity-log.html",
+  can_notifications: "notifications.html",
+  can_settings: "settings.html",
+  can_permissions: "permissions.html"
+};
+
+let users = [];
+let filteredUsers = [];
+let editingUserId = null;
+let currentPrintedDetails = "";
+let currentFilteredReport = "";
+let usersRealtimeChannel = null;
+
+function updateTime() {
+  const now = new Date();
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const day = days[now.getDay()];
+  const date = now.toLocaleDateString("ar-EG");
+  const time = now.toLocaleTimeString("ar-EG");
+  const datetimeEl = document.getElementById("datetime");
+
+  if (datetimeEl) {
+    datetimeEl.innerHTML = `${day}<br>${date} | ${time}`;
+  }
+}
+
+function readLocalArray(possibleKeys) {
+  for (const key of possibleKeys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (error) {
+      console.error(`خطأ في قراءة ${key}:`, error);
+    }
+  }
+  return [];
+}
+
+function getCurrentUser() {
+  const possibleKeys = ["fas_current_user", "currentUser", "loggedInUser", "user"];
+
+  for (const key of possibleKeys) {
+    try {
+      const fromLocal = localStorage.getItem(key);
+      if (fromLocal) return JSON.parse(fromLocal);
+
+      const fromSession = sessionStorage.getItem(key);
+      if (fromSession) return JSON.parse(fromSession);
+    } catch (error) {}
+  }
+
+  return null;
+}
+
+function buildDisplayName(user) {
+  if (!user) return "المستخدم";
+
+  if (user.full_name) return user.full_name;
+  if (user.fullName) return user.fullName;
+
+  return [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ") || user.user_name || user.userName || "المستخدم";
+}
+
+function getUserRoleLabel(user) {
+  if (!user) return "غير محدد";
+  return user.role || user.user_role || "مستخدم النظام";
+}
+
+function applyCurrentUserName() {
+  const currentUser = getCurrentUser();
+  const usernameElement = document.getElementById("username");
+  const userRoleElement = document.getElementById("userRole");
+
+  if (usernameElement) {
+    usernameElement.innerHTML = `مرحبًا، ${buildDisplayName(currentUser)} 👋`;
+  }
+
+  if (userRoleElement) {
+    userRoleElement.textContent = `الدور الوظيفي: ${getUserRoleLabel(currentUser)}`;
+  }
+}
+
+function redirectToLogin() {
+  window.location.replace("index.html");
+}
+
+function normalizeText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+async function addActivityLogToSupabase(type, action, details, userData = null) {
+  try {
+    const user = userData || {};
+
+    const payload = {
+      type: type || "default",
+      action: action || "نشاط جديد",
+      details: details || "",
+      user_name: user.user_name || user.username || "",
+      full_name: user.full_name || user.fullName || buildDisplayName(user) || user.user_name || user.username || "مستخدم غير معروف",
+      role: user.role || user.user_role || ""
+    };
+
+    const { error } = await supabaseClient
+      .from("activity_logs")
+      .insert([payload]);
+
+    if (error) {
+      console.error("خطأ أثناء حفظ النشاط في Supabase:", error);
+    }
+  } catch (error) {
+    console.error("خطأ عام أثناء حفظ النشاط:", error);
+  }
+}
+
+async function logoutUser() {
+  try {
+    const currentUser = getCurrentUser();
+
+    await addActivityLogToSupabase(
+      "logout",
+      "تسجيل خروج",
+      `تم تسجيل الخروج من النظام بواسطة ${currentUser ? (buildDisplayName(currentUser) || currentUser.user_name || "مستخدم") : "مستخدم"}.`,
+      currentUser || {}
+    );
+
+    localStorage.removeItem(CURRENT_USER_KEY);
+    sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
+    redirectToLogin();
+  } catch (error) {
+    console.error("خطأ أثناء تسجيل الخروج:", error);
+    alert("حدث خطأ أثناء تسجيل الخروج");
+    redirectToLogin();
+  }
+}
+
+function hideAllProtectedLinks() {
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    link.classList.add("hidden-link");
+  });
+}
+
+function toggleAdminDropdown(forceOpen = null) {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+  group.classList.toggle("open", shouldOpen);
+}
+
+function updateAdminDropdownVisibility() {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+    .filter(link => !link.classList.contains("hidden-link"));
+
+  if (visibleAdminLinks.length === 0) {
+    group.classList.add("hidden-link");
+  } else {
+    group.classList.remove("hidden-link");
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "users.html";
+  const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+  if (isInsideAdmin) {
+    toggleAdminDropdown(true);
+    document.getElementById("adminDropdownToggle")?.classList.add("active");
+    visibleAdminLinks.forEach(link => {
+      if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  } else {
+    document.getElementById("adminDropdownToggle")?.classList.remove("active");
+  }
+}
+
+function applySidebarPermissions(permissionRow) {
+  hideAllProtectedLinks();
+
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    const permissionKey = link.dataset.permission;
+    if (permissionRow && permissionRow[permissionKey]) {
+      link.classList.remove("hidden-link");
+    }
+  });
+
+  updateAdminDropdownVisibility();
+}
+
+function getAllPermissions() {
+  return readLocalArray(PERMISSIONS_STORAGE_KEYS);
+}
+
+function getPermissionRowForUser(currentUser) {
+  const permissions = getAllPermissions();
+  if (!permissions.length || !currentUser) return null;
+
+  return permissions.find(item =>
+    String(item.user_id) === String(currentUser.id) ||
+    String(item.userId) === String(currentUser.id) ||
+    item.user_name === currentUser.user_name ||
+    item.username === currentUser.user_name
+  ) || null;
+}
+
+function buildDefaultPermissionsForUser(currentUser) {
+  const normalizedRole = String(currentUser?.role || "").trim().toLowerCase();
+  const isAdmin = ["المدير التنفيذي", "المدير", "admin", "super admin"].includes(normalizedRole) ||
+                  ["المدير التنفيذي", "المدير"].includes(String(currentUser?.role || "").trim());
+
+  if (isAdmin) {
+    return {
+      can_dashboard: true,
+      can_users: true,
+      can_projects: true,
+      can_financial_transactions: true,
+      can_tasks: true,
+      can_reports: true,
+      can_activity_log: true,
+      can_notifications: true,
+      can_settings: true,
+      can_permissions: true
+    };
+  }
+
+  return {
+    can_dashboard: true,
+    can_users: false,
+    can_projects: false,
+    can_financial_transactions: false,
+    can_tasks: false,
+    can_reports: false,
+    can_activity_log: false,
+    can_notifications: false,
+    can_settings: false,
+    can_permissions: false
+  };
+}
+
+function getFirstAllowedPage(permissionRow) {
+  for (const key of Object.keys(pageRedirectMap)) {
+    if (permissionRow[key]) {
+      return pageRedirectMap[key];
+    }
+  }
+  return null;
+}
+
+function enforcePageAccess() {
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) {
+    redirectToLogin();
+    return;
+  }
+
+  let permissionRow = getPermissionRowForUser(currentUser);
+
+  if (!permissionRow) {
+    permissionRow = buildDefaultPermissionsForUser(currentUser);
+  }
+
+  applySidebarPermissions(permissionRow);
+
+  if (!permissionRow.can_users) {
+    const firstAllowedPage = getFirstAllowedPage(permissionRow);
+
+    if (firstAllowedPage) {
+      window.location.replace(firstAllowedPage);
+    } else {
+      logoutUser();
+    }
+  }
+}
+
+function setTodayDate() {
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth() + 1).padStart(2, "0");
+  const dd = String(today.getDate()).padStart(2, "0");
+  document.getElementById("createdDate").value = `${yyyy}-${mm}-${dd}`;
+}
+
+function buildFullName(user) {
+  return [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ");
+}
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+async function fetchUsersFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("users")
+    .select("*")
+    .order("id", { ascending: true });
+
+  if (error) {
+    console.error("خطأ في جلب المستخدمين من Supabase:", error);
+    throw error;
+  }
+
+  return Array.isArray(data) ? data : [];
+}
+
+async function createUserInSupabase(userData) {
+  const { data, error } = await supabaseClient
+    .from("users")
+    .insert([userData])
+    .select()
+    .single();
+
+  if (error) {
+    console.error("خطأ في إضافة المستخدم:", error);
+    throw error;
+  }
+
+  return data;
+}
+
+async function updateUserInSupabase(id, userData) {
+  const { data, error } = await supabaseClient
+    .from("users")
+    .update(userData)
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error("خطأ في تعديل المستخدم:", error);
+    throw error;
+  }
+
+  return data;
+}
+
+async function deleteUserFromSupabase(id) {
+  const { error } = await supabaseClient
+    .from("users")
+    .delete()
+    .eq("id", id);
+
+  if (error) {
+    console.error("خطأ في حذف المستخدم:", error);
+    throw error;
+  }
+}
+
+function openAddModal() {
+  editingUserId = null;
+  document.getElementById("modalTitle").textContent = "إضافة مستخدم جديد";
+  document.getElementById("userForm").reset();
+  setTodayDate();
+  document.getElementById("userModal").style.display = "flex";
+}
+
+function closeUserModal() {
+  document.getElementById("userModal").style.display = "none";
+  document.getElementById("userForm").reset();
+}
+
+function closeDetailsModal() {
+  document.getElementById("detailsModal").style.display = "none";
+}
+
+function closeFilterReportModal() {
+  document.getElementById("filterReportModal").style.display = "none";
+}
+
+async function refreshUsers() {
+  try {
+    users = (await fetchUsersFromSupabase()).map(user => ({
+      ...user,
+      full_name: user.full_name || buildFullName(user)
+    }));
+
+    filteredUsers = [...users];
+    renderTable(filteredUsers);
+    updateStats();
+    populateFilter();
+  } catch (error) {
+    alert("حدث خطأ أثناء تحميل المستخدمين من قاعدة البيانات.");
+  }
+}
+
+function setupUsersRealtime() {
+  if (usersRealtimeChannel) {
+    supabaseClient.removeChannel(usersRealtimeChannel);
+  }
+
+  usersRealtimeChannel = supabaseClient
+    .channel("users-realtime-channel")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "users" },
+      async () => {
+        await refreshUsers();
+      }
+    )
+    .subscribe((status) => {
+      console.log("Realtime status:", status);
+    });
+}
+
+function renderTable(data = users) {
+  const tbody = document.getElementById("usersTableBody");
+  tbody.innerHTML = "";
+
+  if (!data.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align:center; padding: 22px; font-weight:700;">لا يوجد مستخدمون لعرضهم</td>
+      </tr>
+    `;
+    return;
+  }
+
+  data.forEach((user, index) => {
+    const row = `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${escapeHtml(buildFullName(user))}</td>
+        <td>${escapeHtml(user.user_name || "")}</td>
+        <td>${escapeHtml(user.password || "")}</td>
+        <td>${escapeHtml(user.created_date || "")}</td>
+        <td>
+          <div class="actions">
+            <button class="data-btn" type="button" onclick="showDetails(${user.id})">البيانات</button>
+            <button class="btn-edit" type="button" onclick="editUser(${user.id})">✏️</button>
+            <button class="btn-delete" type="button" onclick="deleteUser(${user.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `;
+    tbody.insertAdjacentHTML("beforeend", row);
+  });
+}
+
+function updateStats() {
+  document.getElementById("totalUsers").textContent = users.length;
+  document.getElementById("activeUsers").textContent = users.filter(u => u.status === "نشط").length;
+  document.getElementById("inactiveUsers").textContent = users.filter(u => u.status === "غير نشط").length;
+}
+
+function populateFilter() {
+  const filter = document.getElementById("userFilter");
+  const currentValue = filter.value;
+  filter.innerHTML = `<option value="all">كل المستخدمين</option>`;
+
+  users.forEach(user => {
+    filter.innerHTML += `<option value="${user.id}">${escapeHtml(buildFullName(user))}</option>`;
+  });
+
+  filter.value = users.some(u => String(u.id) === currentValue) ? currentValue : "all";
+}
+
+function applyFilter() {
+  const filterValue = document.getElementById("userFilter").value;
+
+  if (filterValue === "all") {
+    filteredUsers = [...users];
+  } else {
+    filteredUsers = users.filter(user => String(user.id) === filterValue);
+  }
+
+  renderTable(filteredUsers);
+}
+
+function showDetails(id) {
+  const user = users.find(u => String(u.id) === String(id));
+  if (!user) return;
+
+  currentPrintedDetails = `
+    <div class="report-row"><div class="report-label">الاسم</div><div class="report-value">${escapeHtml(user.first_name || "")}</div></div>
+    <div class="report-row"><div class="report-label">اسم الأب</div><div class="report-value">${escapeHtml(user.father_name || "")}</div></div>
+    <div class="report-row"><div class="report-label">اسم الجد</div><div class="report-value">${escapeHtml(user.grandfather_name || "")}</div></div>
+    <div class="report-row"><div class="report-label">اسم العائلة</div><div class="report-value">${escapeHtml(user.family_name || "")}</div></div>
+    <div class="report-row"><div class="report-label">الاسم الكامل</div><div class="report-value">${escapeHtml(buildFullName(user))}</div></div>
+    <div class="report-row"><div class="report-label">اسم المستخدم</div><div class="report-value">${escapeHtml(user.user_name || "")}</div></div>
+    <div class="report-row"><div class="report-label">رقم الهوية</div><div class="report-value">${escapeHtml(user.national_id || "")}</div></div>
+    <div class="report-row"><div class="report-label">رقم الجوال</div><div class="report-value">${escapeHtml(user.phone || "")}</div></div>
+    <div class="report-row"><div class="report-label">الحالة الاجتماعية</div><div class="report-value">${escapeHtml(user.marital_status || "")}</div></div>
+    <div class="report-row"><div class="report-label">كلمة المرور</div><div class="report-value">${escapeHtml(user.password || "")}</div></div>
+    <div class="report-row"><div class="report-label">الدور</div><div class="report-value">${escapeHtml(user.role || "")}</div></div>
+    <div class="report-row"><div class="report-label">الحالة</div><div class="report-value">${escapeHtml(user.status || "")}</div></div>
+    <div class="report-row"><div class="report-label">التاريخ</div><div class="report-value">${escapeHtml(user.created_date || "")}</div></div>
+  `;
+
+  document.getElementById("detailsContent").innerHTML = currentPrintedDetails;
+  document.getElementById("detailsModal").style.display = "flex";
+}
+
+function editUser(id) {
+  const user = users.find(u => String(u.id) === String(id));
+  if (!user) return;
+
+  editingUserId = id;
+  document.getElementById("modalTitle").textContent = "تعديل المستخدم";
+  document.getElementById("firstName").value = user.first_name || "";
+  document.getElementById("fatherName").value = user.father_name || "";
+  document.getElementById("grandfatherName").value = user.grandfather_name || "";
+  document.getElementById("familyName").value = user.family_name || "";
+  document.getElementById("userName").value = user.user_name || "";
+  document.getElementById("nationalId").value = user.national_id || "";
+  document.getElementById("phone").value = user.phone || "";
+  document.getElementById("maritalStatus").value = user.marital_status || "";
+  document.getElementById("password").value = user.password || "";
+  document.getElementById("role").value = user.role || "";
+  document.getElementById("status").value = user.status || "";
+  document.getElementById("createdDate").value = user.created_date || "";
+  document.getElementById("userModal").style.display = "flex";
+}
+
+async function deleteUser(id) {
+  const userToDelete = users.find(user => String(user.id) === String(id));
+  if (!userToDelete) return;
+
+  const confirmed = confirm("هل أنت متأكد من حذف هذا المستخدم؟");
+  if (!confirmed) return;
+
+  try {
+    await deleteUserFromSupabase(id);
+
+    await addActivityLogToSupabase(
+      "delete",
+      "حذف مستخدم",
+      `تم حذف المستخدم ${buildFullName(userToDelete)} من النظام.`,
+      getCurrentUser() || {}
+    );
+
+    await refreshUsers();
+  } catch (error) {
+    alert("حدث خطأ أثناء حذف المستخدم.");
+  }
+}
+
+function printCurrentDetails() {
+  const printWindow = window.open("", "", "width=900,height=700");
+  printWindow.document.write(`
+    <html dir="rtl" lang="ar">
+    <head>
+      <title>طباعة بيانات المستخدم</title>
+      <style>
+        body { font-family: Tajawal, Arial, sans-serif; direction: rtl; padding: 30px; }
+        h2 { margin-bottom: 20px; }
+        .report-row { display:flex; justify-content:space-between; gap:20px; padding:10px 0; border-bottom:1px solid #ddd; }
+        .report-label { font-weight:bold; }
+      </style>
+    </head>
+    <body>
+      <h2>بيانات المستخدم</h2>
+      ${currentPrintedDetails}
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function showFilteredReport() {
+  const filterValue = document.getElementById("userFilter").value;
+  let reportUsers = [];
+
+  if (filterValue === "all") {
+    reportUsers = [...users];
+  } else {
+    reportUsers = users.filter(user => String(user.id) === filterValue);
+  }
+
+  if (reportUsers.length === 0) {
+    currentFilteredReport = `<div class="no-data">لا توجد بيانات للعرض</div>`;
+    document.getElementById("filterReportContent").innerHTML = currentFilteredReport;
+    document.getElementById("filterReportModal").style.display = "flex";
+    return;
+  }
+
+  currentFilteredReport = `
+    <div class="report-table-wrapper">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الاسم الكامل</th>
+            <th>اسم المستخدم</th>
+            <th>رقم الهوية</th>
+            <th>رقم الجوال</th>
+            <th>الحالة الاجتماعية</th>
+            <th>الدور</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${reportUsers.map((user, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${escapeHtml(buildFullName(user))}</td>
+              <td>${escapeHtml(user.user_name || "")}</td>
+              <td>${escapeHtml(user.national_id || "")}</td>
+              <td>${escapeHtml(user.phone || "")}</td>
+              <td>${escapeHtml(user.marital_status || "")}</td>
+              <td>${escapeHtml(user.role || "")}</td>
+              <td>${escapeHtml(user.status || "")}</td>
+              <td>${escapeHtml(user.created_date || "")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  document.getElementById("filterReportContent").innerHTML = currentFilteredReport;
+  document.getElementById("filterReportModal").style.display = "flex";
+}
+
+function printFilteredReport() {
+  const printWindow = window.open("", "", "width=1100,height=700");
+  printWindow.document.write(`
+    <html dir="rtl" lang="ar">
+    <head>
+      <title>طباعة تقرير المستخدمين</title>
+      <style>
+        body { font-family: Tajawal, Arial, sans-serif; direction: rtl; padding: 30px; }
+        h2 { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: right; font-size: 14px; }
+        th { background: #f3f7f5; }
+        .no-data { text-align:center; padding:20px; }
+      </style>
+    </head>
+    <body>
+      <h2>تقرير المستخدمين حسب الفلترة</h2>
+      ${currentFilteredReport}
+      <script>window.print();<\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+document.getElementById("userForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const firstName = document.getElementById("firstName").value.trim();
+  const fatherName = document.getElementById("fatherName").value.trim();
+  const grandfatherName = document.getElementById("grandfatherName").value.trim();
+  const familyName = document.getElementById("familyName").value.trim();
+  const userName = document.getElementById("userName").value.trim();
+  const nationalId = document.getElementById("nationalId").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const maritalStatus = document.getElementById("maritalStatus").value;
+  const password = document.getElementById("password").value.trim();
+  const role = document.getElementById("role").value;
+  const status = document.getElementById("status").value;
+  const createdDate = document.getElementById("createdDate").value;
+
+  if (!firstName || !fatherName || !grandfatherName || !familyName || !userName || !nationalId || !phone || !maritalStatus || !password || !role || !status || !createdDate) {
+    return;
+  }
+
+  const duplicateUser = users.find(user =>
+    user.user_name === userName && String(user.id) !== String(editingUserId)
+  );
+
+  if (duplicateUser) {
+    alert("اسم المستخدم موجود مسبقًا، اختر اسمًا آخر.");
+    return;
+  }
+
+  const duplicateNationalId = users.find(user =>
+    user.national_id === nationalId && String(user.id) !== String(editingUserId)
+  );
+
+  if (duplicateNationalId) {
+    alert("رقم الهوية موجود مسبقًا، أدخل رقمًا آخر.");
+    return;
+  }
+
+  const userData = {
+    first_name: firstName,
+    father_name: fatherName,
+    grandfather_name: grandfatherName,
+    family_name: familyName,
+    full_name: `${firstName} ${fatherName} ${grandfatherName} ${familyName}`.trim(),
+    user_name: userName,
+    national_id: nationalId,
+    phone: phone,
+    marital_status: maritalStatus,
+    password: password,
+    role: role,
+    status: status,
+    created_date: createdDate
+  };
+
+  try {
+    if (editingUserId) {
+      const previousUser = users.find(user => String(user.id) === String(editingUserId));
+
+      await updateUserInSupabase(editingUserId, userData);
+
+      await addActivityLogToSupabase(
+        "edit",
+        "تعديل مستخدم",
+        `تم تعديل بيانات المستخدم ${buildFullName(previousUser || userData)}.`,
+        getCurrentUser() || {}
+      );
+    } else {
+      await createUserInSupabase(userData);
+
+      await addActivityLogToSupabase(
+        "add",
+        "إضافة مستخدم",
+        `تمت إضافة مستخدم جديد باسم ${buildFullName(userData)} إلى النظام.`,
+        getCurrentUser() || {}
+      );
+    }
+
+    closeUserModal();
+    editingUserId = null;
+    await refreshUsers();
+  } catch (error) {
+    if (error?.message?.includes("duplicate key") || error?.code === "23505") {
+      alert("اسم المستخدم أو رقم الهوية موجود مسبقًا.");
+      return;
+    }
+
+    alert("حدث خطأ أثناء حفظ المستخدم.");
+  }
+});
+
+document.getElementById("userModal").addEventListener("click", function(e) {
+  if (e.target === this) closeUserModal();
+});
+
+document.getElementById("detailsModal").addEventListener("click", function(e) {
+  if (e.target === this) closeDetailsModal();
+});
+
+document.getElementById("filterReportModal").addEventListener("click", function(e) {
+  if (e.target === this) closeFilterReportModal();
+});
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function (e) {
+      e.preventDefault();
+      await logoutUser();
+    });
+  }
+
+  if (adminDropdownToggle) {
+    adminDropdownToggle.addEventListener("click", function () {
+      toggleAdminDropdown();
+      this.classList.toggle("active");
+    });
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+  applyCurrentUserName();
+  enforcePageAccess();
+  await refreshUsers();
+  setupUsersRealtime();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (usersRealtimeChannel) {
+    supabaseClient.removeChannel(usersRealtimeChannel);
+  }
+});
+</script>
+
+</body>
+</html>

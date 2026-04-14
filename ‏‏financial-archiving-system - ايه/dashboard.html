@@ -1,0 +1,1387 @@
+<!DOCTYPE html> 
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة التحكم - Financial Archiving System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #355f50;
+  --sidebar-bg-dark: #2c5144;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255,255,255,0.16);
+  --sidebar-active: rgba(255,255,255,0.24);
+
+  --green: #4f7d6a;
+  --green-dark: #2b4b3f;
+  --green-light: #eef7f3;
+  --green-soft: #dfeee7;
+
+  --blue-soft: #eef4fb;
+  --blue-border: #dbe7f5;
+  --blue-text: #54708b;
+
+  --danger-soft: #fff1f1;
+  --danger-border: #f1d1d1;
+  --danger-text: #b95d5d;
+
+  --warning-soft: #fff8eb;
+  --warning-border: #f1e0b4;
+  --warning-text: #9b7a21;
+
+  --info-soft: #eef6ff;
+  --info-border: #d5e6fb;
+  --info-text: #4e6f95;
+
+  --bg: #f7f9fb;
+  --card: #ffffff;
+  --text: #23313b;
+  --text-soft: #5b6a74;
+  --border: #e4e9ee;
+
+  --shadow: 0 8px 25px rgba(0,0,0,0.05);
+  --shadow-soft: 0 10px 24px rgba(40, 67, 56, 0.06);
+  --radius: 18px;
+
+  --sidebar-width: 265px;
+  --page-gap: 22px;
+  --header-height: 104px;
+}
+
+body {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+  padding: 22px 16px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.brand {
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand-logo-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  backdrop-filter: blur(4px);
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.menu {
+  margin-top: 18px;
+}
+
+.menu a,
+.dropdown-toggle {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  border: none;
+  background: transparent;
+  font-family: "Tajawal", sans-serif;
+  text-align: right;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.dropdown-toggle:hover {
+  background: var(--sidebar-hover);
+  transform: translateX(-2px);
+}
+
+.menu a.active,
+.dropdown-toggle.active {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.dropdown-group {
+  margin-bottom: 8px;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  transition: transform 0.25s ease;
+}
+
+.dropdown-group.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  padding-right: 10px;
+  margin-top: 4px;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  margin-right: 6px;
+}
+
+.dropdown-group.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu a {
+  font-size: 12px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.hidden-link {
+  display: none !important;
+}
+
+.hidden-card {
+  display: none !important;
+}
+
+.main-content {
+  flex: 1;
+  padding: var(--page-gap);
+  margin-right: calc(var(--sidebar-width) + var(--page-gap));
+  padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+}
+
+.header {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 180px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  position: fixed;
+  top: var(--page-gap);
+  right: calc(var(--sidebar-width) + var(--page-gap));
+  left: var(--page-gap);
+  z-index: 1500;
+}
+
+.header-box {
+  background: #f7faf8;
+  border: 1px solid #e2ebe6;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.header-box .value {
+  font-size: 13px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.header-center {
+  text-align: center;
+}
+
+.header-center h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-dark);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-center p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #587065;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.logout-btn {
+  background: #f3f8f5;
+  border: 1px solid #d7e5de;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  text-align: center;
+  font-family: "Tajawal", sans-serif;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #e7f1ec;
+  transform: translateY(-1px);
+}
+
+.welcome {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid #dcefe8;
+  box-shadow: var(--shadow-soft);
+}
+
+.welcome-text h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.welcome-text p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5f6f78;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.user-role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid #d8e7df;
+  border-radius: 999px;
+}
+
+.dashboard-sections {
+  margin-top: 18px;
+  display: grid;
+  gap: 18px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.section-head h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.section-head span {
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+}
+
+.card-green {
+  background: linear-gradient(135deg, #f7fbf9 0%, var(--green-light) 100%);
+  border-color: #d9e9e1;
+}
+.card-green::before {
+  background: linear-gradient(90deg, #77a08f 0%, #4f7d6a 100%);
+}
+
+.card-blue {
+  background: linear-gradient(135deg, var(--blue-soft) 0%, #f9fbfd 100%);
+  border-color: var(--blue-border);
+}
+.card-blue::before {
+  background: linear-gradient(90deg, #8ea9c2 0%, #5f7f9d 100%);
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.card-green .stat-label,
+.card-green .stat-value,
+.card-green .stat-icon {
+  color: var(--green-dark);
+}
+
+.card-blue .stat-label,
+.card-blue .stat-value,
+.card-blue .stat-icon {
+  color: #4e6881;
+}
+
+.stat-value {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0 0 10px;
+}
+
+.stat-note {
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.card-green .stat-icon {
+  background: rgba(79, 125, 106, 0.12);
+}
+.card-blue .stat-icon {
+  background: rgba(95, 127, 157, 0.12);
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.shortcut-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.shortcut-card:hover {
+  transform: translateY(-3px);
+  border-color: #cfe1d9;
+}
+
+.shortcut-card h4 {
+  margin: 0 0 6px;
+  color: var(--green-dark);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.shortcut-card p {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.notifications-panel {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.notification-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.notification-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: #f9fbfc;
+  border: 1px solid #ebf0f4;
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-decoration: none;
+  color: inherit;
+  transition: 0.25s ease;
+}
+
+.notification-item:hover {
+  transform: translateY(-2px);
+  border-color: #d7e3ea;
+}
+
+.notification-item .title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.notification-item .desc {
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 600;
+  margin-top: 4px;
+  line-height: 1.8;
+}
+
+.notification-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 7px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.badge-warning {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+}
+
+.badge-info {
+  background: var(--info-soft);
+  color: var(--info-text);
+  border: 1px solid var(--info-border);
+}
+
+.badge-success {
+  background: #eef8f2;
+  color: #2f7a53;
+  border: 1px solid #cfe8d8;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 16px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  background: #fafcfd;
+  border: 1px dashed #d8e2e8;
+  border-radius: 14px;
+}
+
+@media (max-width: 1280px) {
+  .shortcuts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  body {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .main-content {
+    margin-right: 0;
+    padding: 22px;
+    padding-top: 22px;
+  }
+
+  .header {
+    position: static;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .brand-logo-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .brand-logo {
+    width: 62px;
+    height: 62px;
+  }
+
+  .stats-grid,
+  .shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notification-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px;
+  }
+
+  .header-center h1 {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo-wrap">
+      <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+    </div>
+    <h1>PEF</h1>
+    <p>Palestinian Environmental Friends</p>
+  </div>
+
+  <nav class="menu">
+    <a href="dashboard.html" class="active" data-permission="can_dashboard">لوحة التحكم</a>
+
+    <div class="dropdown-group" id="adminDropdownGroup">
+      <button type="button" class="dropdown-toggle" id="adminDropdownToggle">
+        <span>الإدارة</span>
+        <span class="dropdown-arrow">⌄</span>
+      </button>
+
+      <div class="dropdown-menu" id="adminDropdownMenu">
+        <a href="users.html" data-permission="can_users" data-admin-link="true">إدارة المستخدمين</a>
+        <a href="permissions.html" data-permission="can_permissions" data-admin-link="true">إدارة الصلاحيات</a>
+        <a href="projects.html" data-permission="can_projects" data-admin-link="true">إدارة المشاريع</a>
+        <a href="financial-transactions.html" data-permission="can_financial_transactions" data-admin-link="true">إدارة المعاملات المالية</a>
+      </div>
+    </div>
+
+    <a href="tasks.html" data-permission="can_tasks">المهام</a>
+    <a href="activity-log.html" data-permission="can_activity_log">سجل النشاطات</a>
+  </nav>
+</aside>
+
+<main class="main-content">
+
+  <div class="header">
+    <div class="header-box">
+      <div class="label">التاريخ والوقت</div>
+      <div class="value" id="datetime">--</div>
+    </div>
+
+    <div class="header-center">
+      <h1>نظام الأرشفة المالية</h1>
+      <p>Financial Archiving System</p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <div class="welcome-text">
+      <h2 id="username">مرحبًا، محمد 👋</h2>
+      <p id="welcomeText">واجهة مركزية لمتابعة المستخدمين والمشاريع والمعاملات المالية داخل النظام.</p>
+      <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+    </div>
+  </div>
+
+  <div class="dashboard-sections" id="dashboardSections">
+
+    <section id="statsSection">
+      <div class="section-head">
+        <h3>المؤشرات العامة</h3>
+        <span>ملخص سريع لأهم بيانات النظام</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card card-green">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">عدد المستخدمين</div>
+              <div class="stat-value" id="usersCount">0</div>
+              <div class="stat-note">إجمالي المستخدمين المسجلين في النظام</div>
+            </div>
+            <div class="stat-icon">👤</div>
+          </div>
+        </div>
+
+        <div class="stat-card card-blue">
+          <div class="stat-top">
+            <div>
+              <div class="stat-label">عدد المشاريع</div>
+              <div class="stat-value" id="projectsCount">0</div>
+              <div class="stat-note">إجمالي المشاريع المحفوظة داخل النظام</div>
+            </div>
+            <div class="stat-icon">📁</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shortcutsSection">
+      <div class="section-head">
+        <h3>الاختصارات السريعة</h3>
+        <span>الوصول المباشر لأكثر الصفحات استخدامًا</span>
+      </div>
+
+      <div class="shortcuts-grid">
+        <a href="users.html" class="shortcut-card permission-card" data-permission="can_users">
+          <h4>إدارة المستخدمين</h4>
+          <p>إضافة المستخدمين وتعديل البيانات ومتابعة الحسابات داخل النظام.</p>
+        </a>
+
+        <a href="projects.html" class="shortcut-card permission-card" data-permission="can_projects">
+          <h4>إدارة المشاريع</h4>
+          <p>عرض المشاريع وتحديث بياناتها وربطها بالعمليات المالية المختلفة.</p>
+        </a>
+
+        <a href="financial-transactions.html" class="shortcut-card permission-card" data-permission="can_financial_transactions">
+          <h4>المعاملات المالية</h4>
+          <p>إدارة السجلات المالية والملفات والملاحظات الخاصة بكل معاملة.</p>
+        </a>
+
+        <a href="tasks.html" class="shortcut-card permission-card" data-permission="can_tasks">
+          <h4>المهام</h4>
+          <p>متابعة المهام اليومية والتذاكر وربطها بالمشاريع والموظفين.</p>
+        </a>
+
+        <a href="activity-log.html" class="shortcut-card permission-card" data-permission="can_activity_log">
+          <h4>سجل النشاطات</h4>
+          <p>متابعة آخر العمليات التي تمت داخل النظام ومن قام بها.</p>
+        </a>
+      </div>
+    </section>
+
+    <section class="notifications-panel" id="tasksSection">
+      <div class="section-head">
+        <h3 id="tasksSectionTitle">آخر 3 مهام</h3>
+        <span id="tasksSectionNote">يتم تحديثها تلقائيًا حسب المستخدم الحالي</span>
+      </div>
+
+      <div class="notification-list" id="notificationList">
+        <div class="empty-state">لا توجد مهام أو تنبيهات حالياً.</div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const CURRENT_USER_KEY = "fas_current_user";
+
+const PERMISSIONS_STORAGE_KEYS = ["fas_permissions", "permissions"];
+const USERS_STORAGE_KEYS = ["fas_users", "users"];
+const PROJECTS_STORAGE_KEYS = ["fas_projects", "projects"];
+const TASKS_STORAGE_KEYS = ["fas_tasks", "tasks"];
+
+const pageRedirectMap = {
+  can_dashboard: "dashboard.html",
+  can_users: "users.html",
+  can_projects: "projects.html",
+  can_financial_transactions: "financial-transactions.html",
+  can_tasks: "tasks.html",
+  can_reports: "reports.html",
+  can_activity_log: "activity-log.html",
+  can_notifications: "notifications.html",
+  can_settings: "settings.html",
+  can_permissions: "permissions.html"
+};
+
+const ADMIN_ROLE_NAMES = ["المدير التنفيذي", "المدير", "مسؤول الارشيف", "مسؤول الأرشيف", "admin", "super admin"];
+
+function updateTime() {
+  const now = new Date();
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const day = days[now.getDay()];
+  const date = now.toLocaleDateString("ar-EG");
+  const time = now.toLocaleTimeString("ar-EG");
+  const datetimeEl = document.getElementById("datetime");
+
+  if (datetimeEl) {
+    datetimeEl.innerHTML = `${day}<br>${date} | ${time}`;
+  }
+}
+
+function readLocalArray(possibleKeys) {
+  for (const key of possibleKeys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (error) {
+      console.error(`خطأ في قراءة ${key}:`, error);
+    }
+  }
+  return [];
+}
+
+function readAndMergeLocalArrays(possibleKeys) {
+  let merged = [];
+
+  for (const key of possibleKeys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        merged = merged.concat(parsed);
+      }
+    } catch (error) {
+      console.error(`خطأ في قراءة ${key}:`, error);
+    }
+  }
+
+  return merged;
+}
+
+function normalizeText(value) {
+  return String(value || "").trim().toLowerCase();
+}
+
+function dedupeByKeys(items, keys = []) {
+  const unique = [];
+  const seen = new Set();
+
+  for (const item of items) {
+    const uniqueKey = keys.map(key => String(item?.[key] ?? "")).join("|");
+
+    if (!seen.has(uniqueKey)) {
+      seen.add(uniqueKey);
+      unique.push(item);
+    }
+  }
+
+  return unique;
+}
+
+function getCurrentUser() {
+  const savedUser = localStorage.getItem(CURRENT_USER_KEY) || sessionStorage.getItem(CURRENT_USER_KEY);
+  if (!savedUser) return null;
+
+  try {
+    return JSON.parse(savedUser);
+  } catch (error) {
+    return null;
+  }
+}
+
+function buildFullName(user) {
+  if (!user) return "المستخدم";
+
+  if (user.full_name) return String(user.full_name).trim();
+
+  return [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ").trim() || user.user_name || "المستخدم";
+}
+
+function getUserRoleLabel(user) {
+  if (!user) return "غير محدد";
+  return user.role || user.user_role || "مستخدم النظام";
+}
+
+function isAdminLikeUser(user) {
+  const role = normalizeText(user?.role || user?.user_role || "");
+  return ADMIN_ROLE_NAMES.some(item => normalizeText(item) === role);
+}
+
+function applyCurrentUserName() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return;
+
+  const usernameElement = document.getElementById("username");
+  const userRoleElement = document.getElementById("userRole");
+  const welcomeText = document.getElementById("welcomeText");
+
+  if (usernameElement) {
+    usernameElement.innerHTML = `مرحبًا، ${buildFullName(currentUser)} 👋`;
+  }
+
+  if (userRoleElement) {
+    userRoleElement.textContent = `الدور الوظيفي: ${getUserRoleLabel(currentUser)}`;
+  }
+
+  if (welcomeText) {
+    welcomeText.textContent = isAdminLikeUser(currentUser)
+      ? "واجهة مركزية لمتابعة المستخدمين والمشاريع وآخر المهام داخل النظام."
+      : "يمكنك من هنا الوصول السريع للصفحات المسموح بها ومتابعة آخر المهام الخاصة بك.";
+  }
+}
+
+function redirectToLogin() {
+  window.location.replace("index.html");
+}
+
+async function addActivityLogToSupabase(type, action, details, userData = null) {
+  try {
+    const user = userData || {};
+
+    const payload = {
+      type: type || "default",
+      action: action || "نشاط جديد",
+      details: details || "",
+      user_name: user.user_name || user.username || "",
+      full_name: user.full_name || user.fullName || buildFullName(user) || user.user_name || user.username || "مستخدم غير معروف",
+      role: user.role || user.user_role || ""
+    };
+
+    const { error } = await supabaseClient
+      .from("activity_logs")
+      .insert([payload]);
+
+    if (error) {
+      console.error("خطأ أثناء حفظ النشاط في Supabase:", error);
+    }
+  } catch (error) {
+    console.error("خطأ عام أثناء حفظ النشاط:", error);
+  }
+}
+
+async function logoutUser() {
+  try {
+    const currentUser = getCurrentUser();
+
+    await addActivityLogToSupabase(
+      "logout",
+      "تسجيل خروج",
+      `تم تسجيل الخروج من النظام بواسطة ${currentUser ? (buildFullName(currentUser) || currentUser.user_name || "مستخدم") : "مستخدم"}.`,
+      currentUser || {}
+    );
+
+    localStorage.removeItem(CURRENT_USER_KEY);
+    sessionStorage.removeItem(CURRENT_USER_KEY);
+    localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
+    redirectToLogin();
+  } catch (error) {
+    console.error("خطأ أثناء تسجيل الخروج:", error);
+    alert("حدث خطأ أثناء تسجيل الخروج");
+    redirectToLogin();
+  }
+}
+
+function hideAllProtectedLinks() {
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    link.classList.add("hidden-link");
+  });
+
+  document.querySelectorAll(".permission-card[data-permission]").forEach(card => {
+    card.classList.add("hidden-card");
+  });
+}
+
+function toggleAdminDropdown(forceOpen = null) {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+  group.classList.toggle("open", shouldOpen);
+}
+
+function updateAdminDropdownVisibility() {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+    .filter(link => !link.classList.contains("hidden-link"));
+
+  if (visibleAdminLinks.length === 0) {
+    group.classList.add("hidden-link");
+  } else {
+    group.classList.remove("hidden-link");
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "dashboard.html";
+  const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+  if (isInsideAdmin) {
+    toggleAdminDropdown(true);
+    document.getElementById("adminDropdownToggle")?.classList.add("active");
+    visibleAdminLinks.forEach(link => {
+      if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  } else {
+    document.getElementById("adminDropdownToggle")?.classList.remove("active");
+  }
+}
+
+function applySidebarPermissions(permissionRow) {
+  hideAllProtectedLinks();
+
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    const permissionKey = link.dataset.permission;
+    if (permissionRow && permissionRow[permissionKey]) {
+      link.classList.remove("hidden-link");
+    }
+  });
+
+  document.querySelectorAll(".permission-card[data-permission]").forEach(card => {
+    const permissionKey = card.dataset.permission;
+    if (permissionRow && permissionRow[permissionKey]) {
+      card.classList.remove("hidden-card");
+    }
+  });
+
+  updateAdminDropdownVisibility();
+}
+
+function getFirstAllowedPage(permissionRow) {
+  for (const key of Object.keys(pageRedirectMap)) {
+    if (permissionRow[key]) {
+      return pageRedirectMap[key];
+    }
+  }
+  return null;
+}
+
+function getAllPermissions() {
+  return readLocalArray(PERMISSIONS_STORAGE_KEYS);
+}
+
+function getPermissionRowForUser(currentUser) {
+  const permissions = getAllPermissions();
+  if (!permissions.length || !currentUser) return null;
+
+  return permissions.find(item =>
+    String(item.user_id) === String(currentUser.id) ||
+    String(item.userId) === String(currentUser.id) ||
+    normalizeText(item.user_name) === normalizeText(currentUser.user_name) ||
+    normalizeText(item.username) === normalizeText(currentUser.user_name)
+  ) || null;
+}
+
+function buildDefaultPermissionsForUser(currentUser) {
+  const isAdmin = isAdminLikeUser(currentUser);
+
+  if (isAdmin) {
+    return {
+      can_dashboard: true,
+      can_users: true,
+      can_projects: true,
+      can_financial_transactions: true,
+      can_tasks: true,
+      can_reports: true,
+      can_activity_log: true,
+      can_notifications: true,
+      can_settings: true,
+      can_permissions: true
+    };
+  }
+
+  return {
+    can_dashboard: true,
+    can_users: false,
+    can_projects: false,
+    can_financial_transactions: false,
+    can_tasks: false,
+    can_reports: false,
+    can_activity_log: false,
+    can_notifications: false,
+    can_settings: false,
+    can_permissions: false
+  };
+}
+
+function enforceDashboardAccess() {
+  const currentUser = getCurrentUser();
+
+  if (!currentUser) {
+    redirectToLogin();
+    return;
+  }
+
+  let permissionRow = getPermissionRowForUser(currentUser);
+
+  if (!permissionRow) {
+    permissionRow = buildDefaultPermissionsForUser(currentUser);
+  }
+
+  applySidebarPermissions(permissionRow);
+
+  if (!permissionRow.can_dashboard) {
+    const firstAllowedPage = getFirstAllowedPage(permissionRow);
+
+    if (firstAllowedPage) {
+      window.location.replace(firstAllowedPage);
+    } else {
+      logoutUser();
+    }
+  }
+}
+
+function loadDashboardStats() {
+  try {
+    const users = dedupeByKeys(readAndMergeLocalArrays(USERS_STORAGE_KEYS), ["id", "user_name", "phone"]);
+    const projects = dedupeByKeys(readAndMergeLocalArrays(PROJECTS_STORAGE_KEYS), ["id", "project_code", "projectCode", "project_name"]);
+
+    const usersCountEl = document.getElementById("usersCount");
+    const projectsCountEl = document.getElementById("projectsCount");
+
+    if (usersCountEl) usersCountEl.textContent = users.length;
+    if (projectsCountEl) projectsCountEl.textContent = projects.length;
+  } catch (error) {
+    console.error("خطأ أثناء تحميل بيانات لوحة التحكم:", error);
+
+    ["usersCount", "projectsCount"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = "0";
+    });
+  }
+}
+
+function parseDateValue(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  if (!isNaN(d.getTime())) return d;
+  return null;
+}
+
+function getTaskAssignedValues(task) {
+  return [
+    task?.assigned_to,
+    task?.assignedTo,
+    task?.assigned_user,
+    task?.assignedUser,
+    task?.username,
+    task?.user_name,
+    task?.employee,
+    task?.owner,
+    task?.full_name,
+    task?.assignee,
+    task?.responsible_person,
+    task?.responsiblePerson
+  ].filter(Boolean).map(value => normalizeText(value));
+}
+
+function taskBelongsToUser(task, currentUser) {
+  if (!task || !currentUser) return false;
+
+  const currentUserValues = [
+    currentUser?.user_name,
+    currentUser?.username,
+    currentUser?.full_name,
+    buildFullName(currentUser)
+  ].filter(Boolean).map(value => normalizeText(value));
+
+  const assignedValues = getTaskAssignedValues(task);
+
+  return assignedValues.some(value => currentUserValues.includes(value));
+}
+
+function getTaskStatusLabel(task) {
+  const raw = String(task?.status || task?.task_status || "مهمة").trim();
+  const normalized = normalizeText(raw);
+
+  if (["متأخر", "late", "overdue"].includes(normalized)) return { text: "متأخر", type: "danger" };
+  if (["قيد التنفيذ", "in progress", "processing"].includes(normalized)) return { text: "قيد التنفيذ", type: "warning" };
+  if (["مكتملة", "completed", "done", "closed", "منجزة"].includes(normalized)) return { text: "مكتملة", type: "success" };
+
+  const dueDate = parseDateValue(task?.due_date || task?.dueDate || task?.deadline || task?.end_date || task?.date);
+  if (dueDate) {
+    const endOfDay = new Date(dueDate);
+    endOfDay.setHours(23, 59, 59, 999);
+    if (endOfDay < new Date() && !["مكتملة", "completed", "done", "closed", "منجزة"].includes(normalized)) {
+      return { text: "متأخر", type: "danger" };
+    }
+  }
+
+  return { text: raw || "مهمة", type: "info" };
+}
+
+function getTaskDate(task) {
+  return parseDateValue(
+    task?.created_at ||
+    task?.createdAt ||
+    task?.updated_at ||
+    task?.updatedAt ||
+    task?.date_created ||
+    task?.task_date ||
+    task?.due_date ||
+    task?.dueDate ||
+    task?.date
+  );
+}
+
+function formatTaskMeta(task, currentUser, isAdminUser) {
+  const projectName = task?.project_name || task?.projectName || task?.project || "";
+  const assignedTo =
+    task?.assigned_to ||
+    task?.assignedTo ||
+    task?.assigned_user ||
+    task?.assignedUser ||
+    task?.full_name ||
+    task?.employee ||
+    task?.owner ||
+    "";
+
+  const parts = [];
+
+  if (projectName) {
+    parts.push(`المشروع: ${projectName}`);
+  }
+
+  if (isAdminUser && assignedTo) {
+    parts.push(`مكلّف بها: ${assignedTo}`);
+  }
+
+  if (!parts.length) {
+    return isAdminUser
+      ? "آخر مهمة مضافة داخل النظام."
+      : "آخر مهمة مرتبطة بحسابك داخل النظام.";
+  }
+
+  return parts.join(" — ");
+}
+
+function loadLatestTasks() {
+  const currentUser = getCurrentUser();
+  const list = document.getElementById("notificationList");
+  const tasksSectionTitle = document.getElementById("tasksSectionTitle");
+  const tasksSectionNote = document.getElementById("tasksSectionNote");
+
+  if (!list || !currentUser) return;
+
+  const isAdminUser = isAdminLikeUser(currentUser);
+
+  let tasks = readAndMergeLocalArrays(TASKS_STORAGE_KEYS);
+  tasks = dedupeByKeys(tasks, ["id", "task_id", "title", "task_title", "created_at", "due_date"]);
+
+  if (!isAdminUser) {
+    tasks = tasks.filter(task => taskBelongsToUser(task, currentUser));
+  }
+
+  tasks.sort((a, b) => {
+    const dateA = getTaskDate(a)?.getTime() || 0;
+    const dateB = getTaskDate(b)?.getTime() || 0;
+    return dateB - dateA;
+  });
+
+  const latestTasks = tasks.slice(0, 3);
+
+  if (tasksSectionTitle) {
+    tasksSectionTitle.textContent = isAdminUser ? "آخر 3 مهام في النظام" : "آخر 3 مهام خاصة بك";
+  }
+
+  if (tasksSectionNote) {
+    tasksSectionNote.textContent = isAdminUser
+      ? "يتم عرض أحدث المهام من جميع المستخدمين"
+      : "يتم عرض أحدث المهام المرتبطة بحسابك فقط";
+  }
+
+  if (!latestTasks.length) {
+    list.innerHTML = `<div class="empty-state">${isAdminUser ? "لا توجد مهام حديثة داخل النظام حاليًا." : "لا توجد مهام مخصصة لك حاليًا."}</div>`;
+    return;
+  }
+
+  list.innerHTML = latestTasks.map(task => {
+    const status = getTaskStatusLabel(task);
+    const title = task?.title || task?.task_title || task?.name || "مهمة بدون عنوان";
+    const desc = formatTaskMeta(task, currentUser, isAdminUser);
+
+    return `
+      <a class="notification-item" href="tasks.html">
+        <div>
+          <div class="title">${title}</div>
+          <div class="desc">${desc}</div>
+        </div>
+        <div class="notification-badge badge-${status.type}">${status.text}</div>
+      </a>
+    `;
+  }).join("");
+}
+
+function arrangeDashboardLayout() {
+  const currentUser = getCurrentUser();
+  const dashboardSections = document.getElementById("dashboardSections");
+  const statsSection = document.getElementById("statsSection");
+  const shortcutsSection = document.getElementById("shortcutsSection");
+  const tasksSection = document.getElementById("tasksSection");
+
+  if (!currentUser || !dashboardSections || !statsSection || !shortcutsSection || !tasksSection) return;
+
+  const isAdminUser = isAdminLikeUser(currentUser);
+
+  if (isAdminUser) {
+    statsSection.style.display = "block";
+    dashboardSections.appendChild(statsSection);
+    dashboardSections.appendChild(shortcutsSection);
+    dashboardSections.appendChild(tasksSection);
+  } else {
+    statsSection.style.display = "none";
+    dashboardSections.appendChild(shortcutsSection);
+    dashboardSections.appendChild(tasksSection);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async function (e) {
+      e.preventDefault();
+      await logoutUser();
+    });
+  }
+
+  if (adminDropdownToggle) {
+    adminDropdownToggle.addEventListener("click", function () {
+      toggleAdminDropdown();
+      this.classList.toggle("active");
+    });
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  applyCurrentUserName();
+  enforceDashboardAccess();
+  arrangeDashboardLayout();
+  loadDashboardStats();
+  loadLatestTasks();
+});
+</script>
+
+</body>
+</html>

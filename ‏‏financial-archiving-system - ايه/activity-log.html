@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل النشاطات - Financial Archiving System</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --sidebar-bg: #355f50;
+      --sidebar-bg-dark: #2c5144;
+      --sidebar-text: #ffffff;
+      --sidebar-hover: rgba(255,255,255,0.16);
+      --sidebar-active: rgba(255,255,255,0.24);
+
+      --green: #4f7d6a;
+      --green-dark: #2b4b3f;
+      --green-light: #eef7f3;
+      --green-soft: #dfeee7;
+
+      --blue-soft: #eef4fb;
+      --blue-border: #dbe7f5;
+      --blue-text: #54708b;
+
+      --danger-soft: #fff1f1;
+      --danger-border: #f1d1d1;
+      --danger-text: #b95d5d;
+
+      --warning-soft: #fff8eb;
+      --warning-border: #f1e0b4;
+      --warning-text: #9b7a21;
+
+      --info-soft: #eef6ff;
+      --info-border: #d5e6fb;
+      --info-text: #4e6f95;
+
+      --bg: #f7f9fb;
+      --card: #ffffff;
+      --text: #23313b;
+      --text-soft: #5b6a74;
+      --border: #e4e9ee;
+
+      --shadow: 0 8px 25px rgba(0,0,0,0.05);
+      --shadow-soft: 0 10px 24px rgba(40, 67, 56, 0.06);
+      --radius: 18px;
+
+      --sidebar-width: 265px;
+      --page-gap: 22px;
+      --header-height: 104px;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Tajawal", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+      padding: 22px 16px;
+      border-left: 1px solid rgba(255,255,255,0.08);
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0,0,0,0.06);
+      flex-shrink: 0;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 2000;
+    }
+
+    .brand {
+      margin-bottom: 20px;
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .brand-logo-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+      backdrop-filter: blur(4px);
+    }
+
+    .brand-logo {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      font-size: 11px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 500;
+      line-height: 1.7;
+    }
+
+    .menu {
+      margin-top: 18px;
+    }
+
+    .menu a,
+    .dropdown-toggle {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 13px;
+      text-decoration: none;
+      color: var(--sidebar-text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.25s ease;
+      border: none;
+      background: transparent;
+      font-family: "Tajawal", sans-serif;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .menu a:hover,
+    .dropdown-toggle:hover {
+      background: var(--sidebar-hover);
+      transform: translateX(-2px);
+    }
+
+    .menu a.active,
+    .dropdown-toggle.active {
+      background: var(--sidebar-active);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .dropdown-group {
+      margin-bottom: 8px;
+    }
+
+    .dropdown-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dropdown-arrow {
+      font-size: 12px;
+      transition: transform 0.25s ease;
+    }
+
+    .dropdown-group.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+      display: none;
+      padding-right: 10px;
+      margin-top: 4px;
+      border-right: 1px solid rgba(255,255,255,0.16);
+      margin-right: 6px;
+    }
+
+    .dropdown-group.open .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-menu a {
+      font-size: 12px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .hidden-link {
+      display: none !important;
+    }
+
+    .main-content {
+      min-width: 0;
+      padding: var(--page-gap);
+      margin-right: calc(var(--sidebar-width) + var(--page-gap));
+      padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+    }
+
+    .header {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 180px 1fr 190px;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--border);
+      position: fixed;
+      top: var(--page-gap);
+      right: calc(var(--sidebar-width) + var(--page-gap));
+      left: var(--page-gap);
+      z-index: 1500;
+    }
+
+    .header-box {
+      background: #f7faf8;
+      border: 1px solid #e2ebe6;
+      padding: 10px 12px;
+      border-radius: 14px;
+      text-align: center;
+      line-height: 1.8;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header-box .label {
+      font-size: 11px;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .header-box .value {
+      font-size: 13px;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--green-dark);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .header-center p {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: #587065;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .logout-btn {
+      background: #f3f8f5;
+      border: 1px solid #d7e5de;
+      padding: 10px 16px;
+      border-radius: 12px;
+      color: var(--green-dark);
+      text-decoration: none;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+      text-align: center;
+      font-family: "Tajawal", sans-serif;
+      font-size: 13px;
+    }
+
+    .logout-btn:hover {
+      background: #e7f1ec;
+      transform: translateY(-1px);
+    }
+
+    .welcome {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid #dcefe8;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .welcome-text h2 {
+      margin: 0;
+      font-size: 21px;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .welcome-text p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #5f6f78;
+      font-weight: 600;
+      line-height: 1.8;
+    }
+
+    .user-role {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-dark);
+      background: rgba(255,255,255,0.82);
+      border: 1px solid #d8e7df;
+      border-radius: 999px;
+    }
+
+    .page-section {
+      margin-top: 18px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .section-head span {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar select,
+    .toolbar button {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: "Tajawal", sans-serif;
+      font-size: 13px;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .toolbar select:focus {
+      border-color: #bfd6cb;
+      box-shadow: 0 0 0 3px rgba(79, 125, 106, 0.08);
+    }
+
+    .search-btn {
+      background: linear-gradient(135deg, #4f7d6a, #2b4b3f);
+      color: #ffffff !important;
+      border: none;
+      font-weight: 800;
+      cursor: pointer;
+      min-width: 140px !important;
+      transition: .25s ease;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      font-size: 15px !important;
+      line-height: 1.2 !important;
+      white-space: nowrap !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .search-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(43, 75, 63, 0.16);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid #edf1f4;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eef2f5;
+      text-align: right;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eef7f3;
+      color: var(--green-dark);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: #fbfcfd;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-add {
+      background: #eaf8ef;
+      color: #2f7a4a;
+      border-color: #cfe9d8;
+    }
+
+    .badge-edit {
+      background: #fff6e9;
+      color: #9b6b21;
+      border-color: #f1dfb8;
+    }
+
+    .badge-delete {
+      background: #fff0f0;
+      color: #b94d4d;
+      border-color: #efcccc;
+    }
+
+    .badge-login {
+      background: #eef6ff;
+      color: #4e6f95;
+      border-color: #d5e6fb;
+    }
+
+    .badge-default {
+      background: #f3f5f7;
+      color: #5b6a74;
+      border-color: #e4e9ee;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 6px;
+      font-family: "Tajawal", sans-serif;
+      transition: 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .edit-btn {
+      background: #fff6e9;
+      color: #9b6b21;
+      border: 1px solid #f1dfb8;
+    }
+
+    .delete-btn {
+      background: #fff0f0;
+      color: #b94d4d;
+      border: 1px solid #efcccc;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px;
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 700;
+      background: #fafcfd;
+      border: 1px dashed #d8e2e8;
+      border-radius: 14px;
+    }
+
+    @media (max-width: 980px) {
+      body {
+        display: block;
+      }
+
+      .sidebar {
+        position: static;
+        width: 100%;
+        min-height: auto;
+        overflow: visible;
+      }
+
+      .main-content {
+        max-width: 100%;
+        margin-right: 0;
+        padding: 16px;
+        padding-top: 16px;
+      }
+
+      .header {
+        position: static;
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .toolbar select,
+      .toolbar button {
+        width: 100%;
+        min-width: unset;
+      }
+
+      .brand-logo-wrap {
+        width: 84px;
+        height: 84px;
+        border-radius: 20px;
+      }
+
+      .brand-logo {
+        width: 62px;
+        height: 62px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .main-content {
+        padding: 14px;
+      }
+
+      .header-center h1 {
+        font-size: 22px;
+      }
+
+      th, td {
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+      </div>
+      <h1>PEF</h1>
+      <p>Palestinian Environmental Friends</p>
+    </div>
+
+    <nav class="menu">
+      <a href="dashboard.html" data-permission="can_dashboard">لوحة التحكم</a>
+
+      <div class="dropdown-group" id="adminDropdownGroup">
+        <button type="button" class="dropdown-toggle" id="adminDropdownToggle">
+          <span>الإدارة</span>
+          <span class="dropdown-arrow">⌄</span>
+        </button>
+
+        <div class="dropdown-menu" id="adminDropdownMenu">
+          <a href="users.html" data-permission="can_users" data-admin-link="true">إدارة المستخدمين</a>
+          <a href="permissions.html" data-permission="can_permissions" data-admin-link="true">إدارة الصلاحيات</a>
+          <a href="projects.html" data-permission="can_projects" data-admin-link="true">إدارة المشاريع</a>
+          <a href="financial-transactions.html" data-permission="can_financial_transactions" data-admin-link="true">إدارة المعاملات المالية</a>
+        </div>
+      </div>
+
+      <a href="tasks.html" data-permission="can_tasks">المهام</a>
+      <a href="activity-log.html" class="active" data-permission="can_activity_log">سجل النشاطات</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <div class="header">
+      <div class="header-box">
+        <div class="label">التاريخ والوقت</div>
+        <div class="value" id="datetime">--</div>
+      </div>
+
+      <div class="header-center">
+        <h1>نظام الأرشفة المالية</h1>
+        <p>Financial Archiving System</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="welcome">
+      <div class="welcome-text">
+        <h2 id="username">مرحبًا، محمد 👋</h2>
+        <p>متابعة العمليات التي تمت داخل النظام مع إمكانية التصفية حسب اسم المستخدم ونوع النشاط.</p>
+        <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+      </div>
+    </div>
+
+    <section class="page-section">
+      <div class="section-head">
+        <h3>سجل النشاطات</h3>
+        <span>عرض آخر الأنشطة المنفذة داخل النظام</span>
+      </div>
+
+      <div class="toolbar">
+        <select id="userFilter">
+          <option value="">الكل</option>
+        </select>
+
+        <select id="typeFilter">
+          <option value="">كل أنواع النشاطات</option>
+          <option value="add">إضافة</option>
+          <option value="edit">تعديل</option>
+          <option value="delete">حذف</option>
+          <option value="login">تسجيل دخول</option>
+          <option value="logout">تسجيل خروج</option>
+        </select>
+
+        <button type="button" class="search-btn" id="searchBtn" aria-label="فلترة">فلترة</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المستخدم</th>
+              <th>نوع النشاط</th>
+              <th>الوصف</th>
+              <th>الوقت</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="logTable">
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">لا يوجد نشاطات حالياً.</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const CURRENT_USER_KEY = "fas_current_user";
+    const PERMISSIONS_STORAGE_KEYS = ["fas_permissions", "permissions"];
+
+    const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const pageRedirectMap = {
+      can_dashboard: "dashboard.html",
+      can_users: "users.html",
+      can_projects: "projects.html",
+      can_financial_transactions: "financial-transactions.html",
+      can_tasks: "tasks.html",
+      can_reports: "reports.html",
+      can_activity_log: "activity-log.html",
+      can_notifications: "notifications.html",
+      can_settings: "settings.html",
+      can_permissions: "permissions.html"
+    };
+
+    let activityLogs = [];
+    let users = [];
+    let activityLogsChannel = null;
+
+    function updateTime() {
+      const now = new Date();
+      const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+      const day = days[now.getDay()];
+      const date = now.toLocaleDateString("ar-EG");
+      const time = now.toLocaleTimeString("ar-EG");
+      const datetimeEl = document.getElementById("datetime");
+
+      if (datetimeEl) {
+        datetimeEl.innerHTML = `${day}<br>${date} | ${time}`;
+      }
+    }
+
+    function readLocalArray(possibleKeys) {
+      for (const key of possibleKeys) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (error) {
+          console.error(`خطأ في قراءة ${key}:`, error);
+        }
+      }
+      return [];
+    }
+
+    function normalizeText(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function getCurrentUser() {
+      const savedUser =
+        localStorage.getItem(CURRENT_USER_KEY) ||
+        sessionStorage.getItem(CURRENT_USER_KEY) ||
+        localStorage.getItem("currentUser") ||
+        sessionStorage.getItem("currentUser");
+
+      if (!savedUser) return null;
+
+      try {
+        return JSON.parse(savedUser);
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function buildFullName(user) {
+      if (!user) return "المستخدم";
+
+      if (user.full_name) return user.full_name;
+      if (user.fullName) return user.fullName;
+
+      return [
+        user.first_name || "",
+        user.father_name || "",
+        user.grandfather_name || "",
+        user.family_name || ""
+      ].filter(Boolean).join(" ").trim() || user.user_name || user.username || "المستخدم";
+    }
+
+    function getUserRoleLabel(user) {
+      if (!user) return "غير محدد";
+      return user.role || user.user_role || "مستخدم النظام";
+    }
+
+    function applyCurrentUserName() {
+      const currentUser = getCurrentUser();
+      if (!currentUser) return;
+
+      const usernameElement = document.getElementById("username");
+      const userRoleElement = document.getElementById("userRole");
+
+      if (usernameElement) {
+        usernameElement.textContent = `مرحبًا، ${buildFullName(currentUser)} 👋`;
+      }
+
+      if (userRoleElement) {
+        userRoleElement.textContent = `الدور الوظيفي: ${getUserRoleLabel(currentUser)}`;
+      }
+    }
+
+    function redirectToLogin() {
+      window.location.replace("index.html");
+    }
+
+    function logoutUser() {
+      try {
+        localStorage.removeItem(CURRENT_USER_KEY);
+        sessionStorage.removeItem(CURRENT_USER_KEY);
+        localStorage.removeItem("currentUser");
+        sessionStorage.removeItem("currentUser");
+        redirectToLogin();
+      } catch (error) {
+        console.error("خطأ أثناء تسجيل الخروج:", error);
+        alert("حدث خطأ أثناء تسجيل الخروج");
+        redirectToLogin();
+      }
+    }
+
+    function hideAllProtectedLinks() {
+      document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+        link.classList.add("hidden-link");
+      });
+    }
+
+    function toggleAdminDropdown(forceOpen = null) {
+      const group = document.getElementById("adminDropdownGroup");
+      if (!group) return;
+
+      const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+      group.classList.toggle("open", shouldOpen);
+    }
+
+    function getAllPermissions() {
+      return readLocalArray(PERMISSIONS_STORAGE_KEYS);
+    }
+
+    function getPermissionRowForUser(currentUser) {
+      const permissions = getAllPermissions();
+      if (!permissions.length || !currentUser) return null;
+
+      return permissions.find(item =>
+        String(item.user_id) === String(currentUser.id) ||
+        String(item.userId) === String(currentUser.id) ||
+        normalizeText(item.user_name) === normalizeText(currentUser.user_name) ||
+        normalizeText(item.username) === normalizeText(currentUser.user_name)
+      ) || null;
+    }
+
+    function buildDefaultPermissionsForUser(currentUser) {
+      const normalizedRole = String(currentUser?.role || "").trim().toLowerCase();
+      const exactRole = String(currentUser?.role || "").trim();
+
+      const isAdmin =
+        ["المدير التنفيذي", "المدير", "مسؤول الأرشيف"].includes(exactRole) ||
+        ["admin", "super admin", "super_admin"].includes(normalizedRole);
+
+      if (isAdmin) {
+        return {
+          can_dashboard: true,
+          can_users: true,
+          can_projects: true,
+          can_financial_transactions: true,
+          can_tasks: true,
+          can_reports: true,
+          can_activity_log: true,
+          can_notifications: true,
+          can_settings: true,
+          can_permissions: true
+        };
+      }
+
+      return {
+        can_dashboard: true,
+        can_users: false,
+        can_projects: false,
+        can_financial_transactions: false,
+        can_tasks: false,
+        can_reports: false,
+        can_activity_log: false,
+        can_notifications: false,
+        can_settings: false,
+        can_permissions: false
+      };
+    }
+
+    function updateAdminDropdownVisibility() {
+      const group = document.getElementById("adminDropdownGroup");
+      if (!group) return;
+
+      const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+        .filter(link => !link.classList.contains("hidden-link"));
+
+      if (visibleAdminLinks.length === 0) {
+        group.classList.add("hidden-link");
+      } else {
+        group.classList.remove("hidden-link");
+      }
+
+      const currentPage = window.location.pathname.split("/").pop() || "activity-log.html";
+      const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+      if (isInsideAdmin) {
+        toggleAdminDropdown(true);
+        document.getElementById("adminDropdownToggle")?.classList.add("active");
+        visibleAdminLinks.forEach(link => {
+          if (link.getAttribute("href") === currentPage) {
+            link.classList.add("active");
+          }
+        });
+      } else {
+        document.getElementById("adminDropdownToggle")?.classList.remove("active");
+      }
+    }
+
+    function applySidebarPermissions(permissionRow) {
+      hideAllProtectedLinks();
+
+      document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+        const permissionKey = link.dataset.permission;
+        if (permissionRow && permissionRow[permissionKey]) {
+          link.classList.remove("hidden-link");
+        }
+      });
+
+      updateAdminDropdownVisibility();
+    }
+
+    function getFirstAllowedPage(permissionRow) {
+      for (const key of Object.keys(pageRedirectMap)) {
+        if (permissionRow[key]) {
+          return pageRedirectMap[key];
+        }
+      }
+      return null;
+    }
+
+    function enforcePageAccess() {
+      const currentUser = getCurrentUser();
+
+      if (!currentUser) {
+        redirectToLogin();
+        return false;
+      }
+
+      let permissionRow = getPermissionRowForUser(currentUser);
+
+      if (!permissionRow) {
+        permissionRow = buildDefaultPermissionsForUser(currentUser);
+      }
+
+      applySidebarPermissions(permissionRow);
+
+      if (!permissionRow.can_activity_log) {
+        const firstAllowedPage = getFirstAllowedPage(permissionRow);
+
+        if (firstAllowedPage) {
+          window.location.replace(firstAllowedPage);
+        } else {
+          logoutUser();
+        }
+
+        return false;
+      }
+
+      return true;
+    }
+
+    function parseDateValue(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      if (!isNaN(date.getTime())) return date;
+      return null;
+    }
+
+    function formatDate(value) {
+      const parsed = parseDateValue(value);
+      if (!parsed) return value || "-";
+      return parsed.toLocaleString("ar-EG");
+    }
+
+    function normalizeActivityType(log) {
+      const rawType = String(log?.type || "").trim();
+      const rawAction = String(log?.action || "").trim();
+      const combined = normalizeText(`${rawType} ${rawAction}`);
+
+      if (combined.includes("add") || combined.includes("إضافة")) return "add";
+      if (combined.includes("edit") || combined.includes("تعديل")) return "edit";
+      if (combined.includes("delete") || combined.includes("حذف")) return "delete";
+      if (combined.includes("login") || combined.includes("تسجيل دخول")) return "login";
+      if (combined.includes("logout") || combined.includes("تسجيل خروج")) return "logout";
+
+      return rawType || rawAction || "default";
+    }
+
+    function getBadgeClass(type) {
+      const normalized = normalizeText(type);
+
+      if (normalized === "add" || normalized === "إضافة") return "badge-add";
+      if (normalized === "edit" || normalized === "تعديل") return "badge-edit";
+      if (normalized === "delete" || normalized === "حذف") return "badge-delete";
+      if (normalized === "login" || normalized === "تسجيل دخول" || normalized === "logout" || normalized === "تسجيل خروج") return "badge-login";
+
+      return "badge-default";
+    }
+
+    function getBadgeLabel(type, action) {
+      const normalized = normalizeText(type);
+      const normalizedAction = normalizeText(action);
+
+      if (normalizedAction) {
+        if (normalizedAction.includes("add") || normalizedAction.includes("إضافة")) return action;
+        if (normalizedAction.includes("edit") || normalizedAction.includes("تعديل")) return action;
+        if (normalizedAction.includes("delete") || normalizedAction.includes("حذف")) return action;
+        if (normalizedAction.includes("login") || normalizedAction.includes("تسجيل دخول")) return action;
+        if (normalizedAction.includes("logout") || normalizedAction.includes("تسجيل خروج")) return action;
+      }
+
+      if (normalized === "add") return "إضافة";
+      if (normalized === "edit") return "تعديل";
+      if (normalized === "delete") return "حذف";
+      if (normalized === "login") return "تسجيل دخول";
+      if (normalized === "logout") return "تسجيل خروج";
+
+      return action || type || "نشاط";
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function normalizeLogRecord(log) {
+      const normalizedType = normalizeActivityType(log);
+
+      return {
+        id: String(log?.id || ""),
+        user: String(log?.full_name || log?.fullName || log?.user || log?.username || log?.user_name || "غير معروف").trim(),
+        type: normalizedType,
+        action: log?.action || log?.activity || log?.title || getBadgeLabel(normalizedType, ""),
+        description: log?.details || log?.desc || log?.description || log?.message || "لا يوجد وصف",
+        timeRaw: log?.created_at || log?.time || log?.date || log?.timestamp || "",
+        timeFormatted: formatDate(log?.created_at || log?.time || log?.date || log?.timestamp || "")
+      };
+    }
+
+    async function loadActivityLogsFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from("activity_logs")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      return (data || []).map(log => normalizeLogRecord(log));
+    }
+
+    async function loadUsersFromSupabase() {
+      const { data, error } = await supabaseClient
+        .from("users")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) throw error;
+      return data || [];
+    }
+
+    function populateUserFilter() {
+      const userFilter = document.getElementById("userFilter");
+      if (!userFilter) return;
+
+      const currentValue = userFilter.value;
+
+      const normalizedUsers = users
+        .map(user => {
+          const fullName = buildFullName(user);
+          const userName = String(user?.user_name || user?.username || "").trim();
+
+          return {
+            label: fullName || userName || "مستخدم",
+            value: fullName || userName || "مستخدم"
+          };
+        })
+        .filter(item => item.value)
+        .filter((item, index, arr) =>
+          index === arr.findIndex(other => normalizeText(other.value) === normalizeText(item.value))
+        )
+        .sort((a, b) => a.label.localeCompare(b.label, "ar"));
+
+      userFilter.innerHTML = `<option value="">الكل</option>`;
+
+      normalizedUsers.forEach(user => {
+        userFilter.innerHTML += `<option value="${escapeHtml(user.value)}">${escapeHtml(user.label)}</option>`;
+      });
+
+      userFilter.value = currentValue;
+    }
+
+    function renderLogs(logs) {
+      const table = document.getElementById("logTable");
+      if (!table) return;
+
+      if (!logs.length) {
+        table.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">لا يوجد نشاطات مطابقة حالياً.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      table.innerHTML = logs.map(log => `
+        <tr>
+          <td>${escapeHtml(log.user)}</td>
+          <td>
+            <span class="badge ${getBadgeClass(log.type)}">
+              ${escapeHtml(getBadgeLabel(log.type, log.action))}
+            </span>
+          </td>
+          <td><div>${escapeHtml(log.description)}</div></td>
+          <td><div>${escapeHtml(log.timeFormatted)}</div></td>
+          <td class="actions-cell">
+            <button type="button" class="action-btn edit-btn" title="تعديل" onclick="editLog('${String(log.id).replace(/'/g, "\\'")}')">✏️</button>
+            <button type="button" class="action-btn delete-btn" title="حذف" onclick="deleteLog('${String(log.id).replace(/'/g, "\\'")}')">🗑️</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function filterLogs() {
+      const selectedUser = normalizeText(document.getElementById("userFilter")?.value || "");
+      const typeValue = normalizeText(document.getElementById("typeFilter")?.value || "");
+
+      const filtered = activityLogs.filter(log => {
+        const user = normalizeText(log.user);
+        const type = normalizeText(log.type);
+        const action = normalizeText(log.action);
+
+        const matchesUser = !selectedUser || user === selectedUser;
+        const matchesType = !typeValue || type === typeValue || action.includes(typeValue);
+
+        return matchesUser && matchesType;
+      });
+
+      renderLogs(filtered);
+    }
+
+    async function deleteLog(logId) {
+      const confirmed = confirm("هل أنت متأكد من حذف هذا السجل؟");
+      if (!confirmed) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from("activity_logs")
+          .delete()
+          .eq("id", logId);
+
+        if (error) throw error;
+
+        await refreshLogs();
+      } catch (error) {
+        console.error("خطأ أثناء حذف السجل:", error);
+        alert("حدث خطأ أثناء حذف السجل.");
+      }
+    }
+
+    async function editLog(logId) {
+      const currentLog = activityLogs.find(log => String(log.id) === String(logId));
+
+      if (!currentLog) {
+        alert("لم يتم العثور على السجل");
+        return;
+      }
+
+      const updatedDescription = prompt("عدل وصف النشاط:", currentLog.description || "");
+      if (updatedDescription === null) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from("activity_logs")
+          .update({
+            details: updatedDescription,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", logId);
+
+        if (error) throw error;
+
+        await refreshLogs();
+      } catch (error) {
+        console.error("خطأ أثناء تعديل السجل:", error);
+        alert("حدث خطأ أثناء تعديل السجل.");
+      }
+    }
+
+    async function refreshLogs() {
+      activityLogs = await loadActivityLogsFromSupabase();
+      filterLogs();
+    }
+
+    function setupActivityLogsRealtime() {
+      if (activityLogsChannel) {
+        supabaseClient.removeChannel(activityLogsChannel);
+      }
+
+      activityLogsChannel = supabaseClient
+        .channel("activity-logs-realtime-channel")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "activity_logs" },
+          async () => {
+            await refreshLogs();
+          }
+        )
+        .subscribe();
+    }
+
+    async function initPage() {
+      try {
+        users = await loadUsersFromSupabase();
+        activityLogs = await loadActivityLogsFromSupabase();
+        populateUserFilter();
+        renderLogs(activityLogs);
+        setupActivityLogsRealtime();
+      } catch (error) {
+        console.error("خطأ أثناء تحميل سجل النشاطات:", error);
+        alert("حدث خطأ أثناء تحميل سجل النشاطات من Supabase.");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async function () {
+      const logoutBtn = document.getElementById("logoutBtn");
+      const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+      const searchBtn = document.getElementById("searchBtn");
+      const userFilter = document.getElementById("userFilter");
+      const typeFilter = document.getElementById("typeFilter");
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          logoutUser();
+        });
+      }
+
+      if (adminDropdownToggle) {
+        adminDropdownToggle.addEventListener("click", function () {
+          toggleAdminDropdown();
+          this.classList.toggle("active");
+        });
+      }
+
+      if (searchBtn) {
+        searchBtn.addEventListener("click", filterLogs);
+      }
+
+      if (userFilter) {
+        userFilter.addEventListener("change", filterLogs);
+      }
+
+      if (typeFilter) {
+        typeFilter.addEventListener("change", filterLogs);
+      }
+
+      updateTime();
+      setInterval(updateTime, 1000);
+      applyCurrentUserName();
+
+      const canOpen = enforcePageAccess();
+      if (!canOpen) return;
+
+      await initPage();
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (activityLogsChannel) {
+        supabaseClient.removeChannel(activityLogsChannel);
+      }
+    });
+  </script>
+
+</body>
+</html>

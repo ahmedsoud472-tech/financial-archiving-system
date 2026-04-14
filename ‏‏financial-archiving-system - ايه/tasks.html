@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>المهام - Financial Archiving System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sidebar-bg: #355f50;
+  --sidebar-bg-dark: #2c5144;
+  --sidebar-text: #ffffff;
+  --sidebar-hover: rgba(255,255,255,0.16);
+  --sidebar-active: rgba(255,255,255,0.24);
+
+  --green: #4f7d6a;
+  --green-dark: #2b4b3f;
+  --green-light: #eef7f3;
+  --green-soft: #dfeee7;
+
+  --blue-light: #edf4f8;
+  --blue-text: #5c7c96;
+  --blue-soft: #eef4fb;
+  --blue-border: #dbe7f5;
+
+  --orange-light: #fff7ef;
+  --orange-text: #b67c35;
+
+  --danger-light: #fff1f1;
+  --danger-text: #c06b6b;
+  --danger-soft: #fff1f1;
+  --danger-border: #f1d1d1;
+
+  --info-light: #eef5ff;
+  --info-text: #5a7899;
+
+  --bg: #f7f9fb;
+  --card: #ffffff;
+  --text: #23313b;
+  --text-soft: #5b6a74;
+  --border: #e4e9ee;
+
+  --shadow: 0 8px 25px rgba(0,0,0,0.05);
+  --shadow-soft: 0 10px 24px rgba(40,67,56,0.06);
+  --radius: 18px;
+
+  --sidebar-width: 265px;
+  --page-gap: 22px;
+  --header-height: 104px;
+}
+
+body {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-bg-dark) 100%);
+  padding: 22px 16px;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  min-height: 100vh;
+  box-shadow: 0 0 20px rgba(0,0,0,0.06);
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 2000;
+}
+
+.brand {
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.brand-logo-wrap {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  backdrop-filter: blur(4px);
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 10px rgba(0,0,0,0.12));
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.brand p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.menu {
+  margin-top: 18px;
+}
+
+.menu a,
+.dropdown-toggle {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  text-decoration: none;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: 0.25s ease;
+  border: none;
+  background: transparent;
+  font-family: "Tajawal", sans-serif;
+  text-align: right;
+  cursor: pointer;
+}
+
+.menu a:hover,
+.dropdown-toggle:hover {
+  background: var(--sidebar-hover);
+  transform: translateX(-2px);
+}
+
+.menu a.active,
+.dropdown-toggle.active {
+  background: var(--sidebar-active);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.dropdown-group {
+  margin-bottom: 8px;
+}
+
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropdown-arrow {
+  font-size: 12px;
+  transition: transform 0.25s ease;
+}
+
+.dropdown-group.open .dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  display: none;
+  padding-right: 10px;
+  margin-top: 4px;
+  border-right: 1px solid rgba(255,255,255,0.16);
+  margin-right: 6px;
+}
+
+.dropdown-group.open .dropdown-menu {
+  display: block;
+}
+
+.dropdown-menu a {
+  font-size: 12px;
+  margin-bottom: 6px;
+  background: rgba(255,255,255,0.04);
+}
+
+.hidden-link {
+  display: none !important;
+}
+
+.main-content {
+  min-width: 0;
+  padding: var(--page-gap);
+  margin-right: calc(var(--sidebar-width) + var(--page-gap));
+  padding-top: calc(var(--header-height) + (var(--page-gap) * 2) + 18px);
+}
+
+.page-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+.header {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 180px 1fr 190px;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  position: fixed;
+  top: var(--page-gap);
+  right: calc(var(--sidebar-width) + var(--page-gap));
+  left: var(--page-gap);
+  z-index: 1500;
+}
+
+.header-box {
+  background: #f7faf8;
+  border: 1px solid #e2ebe6;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.8;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.header-box .label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+}
+
+.header-box .value {
+  font-size: 13px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.header-center {
+  text-align: center;
+}
+
+.header-center h1 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--green-dark);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.header-center p {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #587065;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.logout-btn,
+.primary-btn,
+.secondary-btn,
+.action-btn {
+  font-family: "Tajawal", sans-serif;
+  border: none;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.logout-btn {
+  background: #f3f8f5;
+  border: 1px solid #d7e5de;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: var(--green-dark);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.logout-btn:hover {
+  background: #e7f1ec;
+  transform: translateY(-1px);
+}
+
+.welcome {
+  margin-top: 18px;
+  background: linear-gradient(135deg, #eef7f3 0%, #f8fbf9 100%);
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid #dcefe8;
+  box-shadow: var(--shadow-soft);
+}
+
+.welcome h2 {
+  margin: 0;
+  font-size: 21px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.welcome p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5f6f78;
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.user-role {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--green-dark);
+  background: rgba(255,255,255,0.82);
+  border: 1px solid #d8e7df;
+  border-radius: 999px;
+}
+
+.page-section {
+  margin-top: 18px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  padding: 18px;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-head h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.section-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.primary-btn {
+  background: linear-gradient(90deg, var(--green) 0%, var(--green-dark) 100%);
+  color: #fff;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 10px 20px rgba(43,75,63,0.12);
+}
+
+.primary-btn:hover {
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  background: #f4f7f9;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr 0.8fr 0.8fr;
+  gap: 10px;
+}
+
+.field-group {
+  min-width: 0;
+}
+
+.field-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.field-group input,
+.field-group select,
+.field-group textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.field-group textarea {
+  resize: vertical;
+  min-height: 88px;
+}
+
+.field-group input:focus,
+.field-group select:focus,
+.field-group textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(79,125,106,0.12);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-top: 16px;
+}
+
+table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+table th,
+table td {
+  padding: 11px 9px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+table th {
+  background: #f3f7f5;
+  color: var(--text);
+  font-weight: 800;
+}
+
+.col-date { min-width: 110px; }
+.col-project { min-width: 180px; }
+.col-assignee { min-width: 140px; }
+.col-actions { min-width: 190px; }
+
+.action-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.edit-btn {
+  background: var(--blue-light);
+  color: var(--blue-text);
+  border: 1px solid var(--blue-border);
+}
+
+.delete-btn {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+}
+
+.view-btn {
+  background: var(--green-light);
+  color: var(--green-dark);
+  border: 1px solid #d8e7df;
+}
+
+.empty-state {
+  padding: 18px;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px dashed #d8e2e8;
+  border-radius: 14px;
+  background: #fafcfd;
+  margin-top: 16px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,30,25,0.35);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 3000;
+}
+
+.modal-backdrop.show {
+  display: flex;
+}
+
+.modal {
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+  border: 1px solid var(--border);
+}
+
+.details-modal {
+  width: min(680px, 100%);
+}
+
+.modal-header {
+  padding: 18px 20px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f4f7f6;
+  border: 1px solid var(--border);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 0 20px 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.message-box {
+  display: none;
+  margin-top: 12px;
+  background: #eef7f3;
+  color: var(--green-dark);
+  border: 1px solid #d8ebe4;
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-item {
+  background: #f8fbfa;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.detail-item.full-span {
+  grid-column: 1 / -1;
+}
+
+.detail-label {
+  font-size: 11px;
+  color: var(--text-soft);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.detail-value {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 800;
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+@media (max-width: 1280px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  body {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .main-content {
+    max-width: 100%;
+    margin-right: 0;
+    padding: 16px;
+    padding-top: 16px;
+  }
+
+  .header {
+    position: static;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filters-grid,
+  .form-grid,
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  table {
+    min-width: 700px;
+  }
+
+  .brand-logo-wrap {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+  }
+
+  .brand-logo {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-content {
+    padding: 14px;
+  }
+
+  .page-wrap {
+    max-width: 100%;
+  }
+
+  .header-center h1 {
+    font-size: 22px;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+  }
+
+  .modal {
+    width: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo-wrap">
+      <img src="images/logo.png" alt="PEF Logo" class="brand-logo" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=&quot;color:white;font-size:24px;font-weight:800;&quot;>PEF</div>';">
+    </div>
+    <h1>PEF</h1>
+    <p>Palestinian Environmental Friends</p>
+  </div>
+
+  <nav class="menu">
+    <a href="dashboard.html" data-permission="can_dashboard">لوحة التحكم</a>
+
+    <div class="dropdown-group" id="adminDropdownGroup">
+      <button type="button" class="dropdown-toggle" id="adminDropdownToggle">
+        <span>الإدارة</span>
+        <span class="dropdown-arrow">⌄</span>
+      </button>
+
+      <div class="dropdown-menu" id="adminDropdownMenu">
+        <a href="users.html" data-permission="can_users" data-admin-link="true">إدارة المستخدمين</a>
+        <a href="permissions.html" data-permission="can_permissions" data-admin-link="true">إدارة الصلاحيات</a>
+        <a href="projects.html" data-permission="can_projects" data-admin-link="true">إدارة المشاريع</a>
+        <a href="financial-transactions.html" data-permission="can_financial_transactions" data-admin-link="true">إدارة المعاملات المالية</a>
+      </div>
+    </div>
+
+    <a href="tasks.html" class="active" data-permission="can_tasks">المهام</a>
+    <a href="activity-log.html" data-permission="can_activity_log">سجل النشاطات</a>
+  </nav>
+</aside>
+
+<main class="main-content">
+  <div class="page-wrap">
+
+    <div class="header">
+      <div class="header-box">
+        <div class="label">التاريخ والوقت</div>
+        <div class="value" id="datetime">--</div>
+      </div>
+
+      <div class="header-center">
+        <h1>نظام الأرشفة المالية</h1>
+        <p>Financial Archiving System</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="logout-btn" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <div class="welcome">
+      <h2 id="username">مرحبًا، محمد 👋</h2>
+      <p>يمكنك من هذه الصفحة إضافة المهام، تتبع حالاتها، وفرزها حسب التاريخ أو المسؤول أو المشروع.</p>
+      <div class="user-role" id="userRole">الدور الوظيفي: مدير النظام</div>
+    </div>
+
+    <section class="page-section">
+      <div class="section-head">
+        <div>
+          <h3>إدارة المهام</h3>
+          <p id="tasksViewLabel">أضف مهمة جديدة وقم بفلترة وعرض المهام بسهولة.</p>
+        </div>
+        <button class="primary-btn" type="button" id="openAddTaskBtn">+ إضافة مهمة</button>
+      </div>
+
+      <div class="filters-grid">
+        <div class="field-group">
+          <label for="searchInput">بحث بالعنوان / المسؤول</label>
+          <input type="text" id="searchInput" placeholder="اكتب للبحث..." />
+        </div>
+
+        <div class="field-group">
+          <label for="projectFilter">فلترة حسب المشروع</label>
+          <select id="projectFilter">
+            <option value="">كل المشاريع</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="sortSelect">ترتيب العرض</label>
+          <select id="sortSelect">
+            <option value="newest">الأحدث أولاً</option>
+            <option value="oldest">الأقدم أولاً</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="dateFrom">من تاريخ</label>
+          <input type="date" id="dateFrom" />
+        </div>
+
+        <div class="field-group">
+          <label for="dateTo">إلى تاريخ</label>
+          <input type="date" id="dateTo" />
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="col-date">التاريخ التلقائي</th>
+              <th class="col-project">المشروع</th>
+              <th class="col-assignee">المسؤول</th>
+              <th>تاريخ البداية</th>
+              <th>تاريخ النهاية</th>
+              <th class="col-actions">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="tasksTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        لا توجد مهام مطابقة حاليًا.
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div class="modal-backdrop" id="taskModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="taskModalTitle">إضافة مهمة جديدة</h3>
+      <button class="close-btn" type="button" id="closeTaskModalBtn">×</button>
+    </div>
+
+    <div class="modal-body">
+      <form id="taskForm">
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="taskTitle">عنوان المهمة</label>
+            <input type="text" id="taskTitle" required />
+          </div>
+
+          <div class="field-group">
+            <label for="taskProject">المشروع</label>
+            <select id="taskProject" required>
+              <option value="">اختر المشروع</option>
+            </select>
+          </div>
+
+          <div class="field-group full-span">
+            <label for="taskDescription">وصف</label>
+            <textarea id="taskDescription"></textarea>
+          </div>
+
+          <div class="field-group">
+            <label for="taskAssignee">الموظف المسؤول</label>
+            <select id="taskAssignee" required>
+              <option value="">اختر الموظف المسؤول</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="taskPriority">الأولوية</label>
+            <select id="taskPriority" required>
+              <option value="">اختر الأولوية</option>
+              <option value="عالية">عالية</option>
+              <option value="متوسطة">متوسطة</option>
+              <option value="منخفضة">منخفضة</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="taskStatus">الحالة</label>
+            <select id="taskStatus" required>
+              <option value="">اختر الحالة</option>
+              <option value="جديدة">جديدة</option>
+              <option value="قيد التنفيذ">قيد التنفيذ</option>
+              <option value="مكتملة">مكتملة</option>
+              <option value="متأخرة">متأخرة</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="taskStartDate">تاريخ البداية</label>
+            <input type="date" id="taskStartDate" required />
+          </div>
+
+          <div class="field-group">
+            <label for="taskDueDate">تاريخ الاستحقاق</label>
+            <input type="date" id="taskDueDate" required />
+          </div>
+
+          <div class="field-group full-span">
+            <label for="taskNotes">ملاحظات</label>
+            <textarea id="taskNotes"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="primary-btn" type="submit" id="saveTaskBtn">حفظ المهمة</button>
+          <button class="secondary-btn" type="button" id="cancelTaskBtn">إلغاء</button>
+        </div>
+
+        <div class="message-box" id="messageBox"></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="taskDetailsBackdrop">
+  <div class="modal details-modal">
+    <div class="modal-header">
+      <h3>بيانات المهمة</h3>
+      <button class="close-btn" type="button" id="closeTaskDetailsBtn">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="details-grid">
+        <div class="detail-item">
+          <div class="detail-label">عنوان المهمة</div>
+          <div class="detail-value" id="detailsTitle">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">المشروع</div>
+          <div class="detail-value" id="detailsProject">-</div>
+        </div>
+
+        <div class="detail-item full-span">
+          <div class="detail-label">الوصف</div>
+          <div class="detail-value" id="detailsDescription">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">الموظف المسؤول</div>
+          <div class="detail-value" id="detailsAssignee">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">الأولوية</div>
+          <div class="detail-value" id="detailsPriority">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">الحالة</div>
+          <div class="detail-value" id="detailsStatus">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">تاريخ البداية</div>
+          <div class="detail-value" id="detailsStartDate">-</div>
+        </div>
+
+        <div class="detail-item">
+          <div class="detail-label">تاريخ النهاية</div>
+          <div class="detail-value" id="detailsDueDate">-</div>
+        </div>
+
+        <div class="detail-item full-span">
+          <div class="detail-label">ملاحظات</div>
+          <div class="detail-value" id="detailsNotes">-</div>
+        </div>
+
+        <div class="detail-item full-span">
+          <div class="detail-label">التاريخ التلقائي</div>
+          <div class="detail-value" id="detailsCreatedAt">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const CURRENT_USER_KEY = "fas_current_user";
+const PERMISSIONS_STORAGE_KEYS = ["fas_permissions", "permissions"];
+
+const SUPABASE_URL = "https://vqciduskpwdvevgmgjxb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_nJUcr7Yd49lGyBWTB3RvxQ_99lr7pYH";
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const pageRedirectMap = {
+  can_dashboard: "dashboard.html",
+  can_users: "users.html",
+  can_projects: "projects.html",
+  can_financial_transactions: "financial-transactions.html",
+  can_tasks: "tasks.html",
+  can_reports: "reports.html",
+  can_activity_log: "activity-log.html",
+  can_notifications: "notifications.html",
+  can_settings: "settings.html",
+  can_permissions: "permissions.html"
+};
+
+let tasks = [];
+let projects = [];
+let users = [];
+let editingTaskId = null;
+
+function updateTime() {
+  const now = new Date();
+  const days = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  const day = days[now.getDay()];
+  const date = now.toLocaleDateString("ar-EG");
+  const time = now.toLocaleTimeString("ar-EG");
+  const datetimeEl = document.getElementById("datetime");
+  if (datetimeEl) datetimeEl.innerHTML = `${day}<br>${date} | ${time}`;
+}
+
+function readLocalArray(possibleKeys) {
+  for (const key of possibleKeys) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    } catch (error) {
+      console.error(`خطأ في قراءة ${key}:`, error);
+    }
+  }
+  return [];
+}
+
+function getCurrentUser() {
+  const savedUser =
+    localStorage.getItem(CURRENT_USER_KEY) ||
+    sessionStorage.getItem(CURRENT_USER_KEY) ||
+    localStorage.getItem("currentUser") ||
+    sessionStorage.getItem("currentUser");
+
+  if (!savedUser) return null;
+  try { return JSON.parse(savedUser); } catch { return null; }
+}
+
+function getCurrentUserRole() {
+  const currentUser = getCurrentUser();
+  return String(currentUser?.role || currentUser?.user_role || "").trim();
+}
+
+function canViewAllTasks() {
+  const role = getCurrentUserRole();
+  return ["المدير التنفيذي", "المدير", "مسؤول الأرشيف"].includes(role);
+}
+
+function buildFullName(user) {
+  if (!user) return "المستخدم";
+  if (user.full_name) return user.full_name;
+  if (user.fullName) return user.fullName;
+
+  return [
+    user.first_name || "",
+    user.father_name || "",
+    user.grandfather_name || "",
+    user.family_name || ""
+  ].filter(Boolean).join(" ") || user.user_name || user.username || "المستخدم";
+}
+
+function getCurrentUserIdentifiers() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) return [];
+
+  const identifiers = [
+    buildFullName(currentUser),
+    currentUser.full_name,
+    currentUser.user_name,
+    currentUser.username
+  ].filter(Boolean).map(v => String(v).trim().toLowerCase());
+
+  return [...new Set(identifiers)];
+}
+
+function getUserRoleLabel(user) {
+  if (!user) return "غير محدد";
+  return user.role || user.user_role || "مستخدم النظام";
+}
+
+function getProjectDisplayName(project) {
+  const projectCode = project?.project_code || project?.projectCode || "";
+  const projectNameAr = project?.project_name_ar || project?.projectNameAr || "";
+  const projectNameEn = project?.project_name_en || project?.projectNameEn || "";
+  const coordinator = project?.coordinator || "";
+
+  if (projectCode && projectNameAr) return `${projectCode} - ${projectNameAr}`;
+  if (projectCode && projectNameEn) return `${projectCode} - ${projectNameEn}`;
+  if (projectNameAr) return projectNameAr;
+  if (projectNameEn) return projectNameEn;
+  if (projectCode) return projectCode;
+  if (coordinator) return coordinator;
+  return "مشروع";
+}
+
+function applyCurrentUserName() {
+  const currentUser = getCurrentUser();
+  const usernameElement = document.getElementById("username");
+  const tasksViewLabel = document.getElementById("tasksViewLabel");
+  const userRoleElement = document.getElementById("userRole");
+
+  if (usernameElement && currentUser) {
+    usernameElement.innerHTML = `مرحبًا، ${buildFullName(currentUser)} 👋`;
+  }
+
+  if (userRoleElement) {
+    userRoleElement.textContent = `الدور الوظيفي: ${getUserRoleLabel(currentUser)}`;
+  }
+
+  if (tasksViewLabel) {
+    tasksViewLabel.textContent = canViewAllTasks()
+      ? "يمكنك عرض جميع المهام وإدارتها ومتابعتها لكل الموظفين."
+      : "يمكنك عرض ومتابعة المهام الخاصة بك فقط.";
+  }
+}
+
+function redirectToLogin() {
+  window.location.replace("index.html");
+}
+
+function logoutUser() {
+  localStorage.removeItem(CURRENT_USER_KEY);
+  sessionStorage.removeItem(CURRENT_USER_KEY);
+  localStorage.removeItem("currentUser");
+  sessionStorage.removeItem("currentUser");
+  redirectToLogin();
+}
+
+function hideAllProtectedLinks() {
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => link.classList.add("hidden-link"));
+}
+
+function toggleAdminDropdown(forceOpen = null) {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+  const shouldOpen = forceOpen === null ? !group.classList.contains("open") : forceOpen;
+  group.classList.toggle("open", shouldOpen);
+}
+
+function updateAdminDropdownVisibility() {
+  const group = document.getElementById("adminDropdownGroup");
+  if (!group) return;
+
+  const visibleAdminLinks = Array.from(group.querySelectorAll('a[data-admin-link="true"]'))
+    .filter(link => !link.classList.contains("hidden-link"));
+
+  if (visibleAdminLinks.length === 0) {
+    group.classList.add("hidden-link");
+  } else {
+    group.classList.remove("hidden-link");
+  }
+
+  const currentPage = window.location.pathname.split("/").pop() || "tasks.html";
+  const isInsideAdmin = visibleAdminLinks.some(link => link.getAttribute("href") === currentPage);
+
+  if (isInsideAdmin) {
+    toggleAdminDropdown(true);
+    document.getElementById("adminDropdownToggle")?.classList.add("active");
+    visibleAdminLinks.forEach(link => {
+      if (link.getAttribute("href") === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  } else {
+    document.getElementById("adminDropdownToggle")?.classList.remove("active");
+  }
+}
+
+function getAllPermissions() {
+  return readLocalArray(PERMISSIONS_STORAGE_KEYS);
+}
+
+function getPermissionRowForUser(currentUser) {
+  const permissions = getAllPermissions();
+  if (!permissions.length || !currentUser) return null;
+
+  return permissions.find(item =>
+    String(item.user_id) === String(currentUser.id) ||
+    String(item.userId) === String(currentUser.id) ||
+    item.user_name === currentUser.user_name ||
+    item.username === currentUser.user_name
+  ) || null;
+}
+
+function buildDefaultPermissionsForUser(currentUser) {
+  const normalizedRole = String(currentUser?.role || "").trim().toLowerCase();
+  const isAdmin = ["المدير التنفيذي", "المدير", "admin", "super admin"].includes(normalizedRole) ||
+                  ["المدير التنفيذي", "المدير", "مسؤول الأرشيف"].includes(String(currentUser?.role || "").trim());
+
+  if (isAdmin) {
+    return {
+      can_dashboard: true,
+      can_users: true,
+      can_projects: true,
+      can_financial_transactions: true,
+      can_tasks: true,
+      can_reports: true,
+      can_activity_log: true,
+      can_notifications: true,
+      can_settings: true,
+      can_permissions: true
+    };
+  }
+
+  return {
+    can_dashboard: true,
+    can_users: false,
+    can_projects: false,
+    can_financial_transactions: false,
+    can_tasks: true,
+    can_reports: false,
+    can_activity_log: false,
+    can_notifications: false,
+    can_settings: false,
+    can_permissions: false
+  };
+}
+
+function applySidebarPermissions(permissionRow) {
+  hideAllProtectedLinks();
+
+  document.querySelectorAll(".menu a[data-permission]").forEach(link => {
+    const permissionKey = link.dataset.permission;
+    if (permissionRow && permissionRow[permissionKey]) {
+      link.classList.remove("hidden-link");
+    }
+  });
+
+  updateAdminDropdownVisibility();
+}
+
+function getFirstAllowedPage(permissionRow) {
+  for (const key of Object.keys(pageRedirectMap)) {
+    if (permissionRow[key]) return pageRedirectMap[key];
+  }
+  return null;
+}
+
+function enforcePageAccess() {
+  const currentUser = getCurrentUser();
+  if (!currentUser) {
+    redirectToLogin();
+    return;
+  }
+
+  let permissionRow = getPermissionRowForUser(currentUser);
+  if (!permissionRow) permissionRow = buildDefaultPermissionsForUser(currentUser);
+
+  applySidebarPermissions(permissionRow);
+
+  if (!permissionRow.can_tasks) {
+    const firstAllowedPage = getFirstAllowedPage(permissionRow);
+    if (firstAllowedPage) window.location.replace(firstAllowedPage);
+    else logoutUser();
+  }
+}
+
+function showMessage(text, isError = false) {
+  const box = document.getElementById("messageBox");
+  box.textContent = text;
+  box.style.display = "block";
+  box.style.background = isError ? "#fff1f1" : "#eef7f3";
+  box.style.color = isError ? "#c06b6b" : "#2b4b3f";
+  box.style.border = isError ? "1px solid #f0d0d0" : "1px solid #d8ebe4";
+}
+
+function hideMessage() {
+  const box = document.getElementById("messageBox");
+  box.style.display = "none";
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return "-";
+  try {
+    return new Date(dateStr).toLocaleDateString("ar-EG");
+  } catch {
+    return dateStr;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+async function loadProjectsFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("projects")
+    .select("*")
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+  return data || [];
+}
+
+async function loadUsersFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("users")
+    .select("*")
+    .order("id", { ascending: true });
+
+  if (error) throw error;
+
+  return (data || []).filter(user => String(user.status || "").trim() !== "غير نشط");
+}
+
+async function loadTasksFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("tasks")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data || []).map(task => ({
+    id: String(task.id),
+    title: task.title || "",
+    description: task.description || "",
+    project: task.project_name || "",
+    assignee: task.assignee_name || "",
+    priority: task.priority || "",
+    status: task.status || "",
+    startDate: task.start_date || "",
+    dueDate: task.due_date || "",
+    notes: task.notes || "",
+    createdAt: task.created_at || ""
+  }));
+}
+
+function populateAssigneeDropdown() {
+  const select = document.getElementById("taskAssignee");
+  if (!select) return;
+
+  const currentValue = select.value;
+  select.innerHTML = `<option value="">اختر الموظف المسؤول</option>`;
+
+  users.forEach(user => {
+    const fullName = buildFullName(user);
+    const option = document.createElement("option");
+    option.value = fullName;
+    option.textContent = fullName;
+    select.appendChild(option);
+  });
+
+  select.value = currentValue || "";
+}
+
+function populateProjectsDropdown() {
+  const taskProjectSelect = document.getElementById("taskProject");
+  const projectFilterSelect = document.getElementById("projectFilter");
+
+  if (taskProjectSelect) {
+    const currentTaskValue = taskProjectSelect.value;
+    taskProjectSelect.innerHTML = `<option value="">اختر المشروع</option>`;
+
+    projects.forEach(project => {
+      const projectName = getProjectDisplayName(project);
+      const option = document.createElement("option");
+      option.value = projectName;
+      option.textContent = projectName;
+      taskProjectSelect.appendChild(option);
+    });
+
+    taskProjectSelect.value = currentTaskValue || "";
+  }
+
+  if (projectFilterSelect) {
+    const currentFilterValue = projectFilterSelect.value;
+    projectFilterSelect.innerHTML = `<option value="">كل المشاريع</option>`;
+
+    projects.forEach(project => {
+      const projectName = getProjectDisplayName(project);
+      const option = document.createElement("option");
+      option.value = projectName;
+      option.textContent = projectName;
+      projectFilterSelect.appendChild(option);
+    });
+
+    projectFilterSelect.value = currentFilterValue || "";
+  }
+}
+
+function openTaskModal() {
+  document.getElementById("taskModalTitle").textContent = "إضافة مهمة جديدة";
+  document.getElementById("saveTaskBtn").textContent = "حفظ المهمة";
+  document.getElementById("taskForm").reset();
+  editingTaskId = null;
+  hideMessage();
+  populateProjectsDropdown();
+  populateAssigneeDropdown();
+  document.getElementById("taskModalBackdrop").classList.add("show");
+}
+
+function closeTaskModal() {
+  document.getElementById("taskModalBackdrop").classList.remove("show");
+  document.getElementById("taskForm").reset();
+  document.getElementById("taskModalTitle").textContent = "إضافة مهمة جديدة";
+  document.getElementById("saveTaskBtn").textContent = "حفظ المهمة";
+  editingTaskId = null;
+  hideMessage();
+}
+
+function openTaskDetails(task) {
+  document.getElementById("detailsTitle").textContent = task.title || "-";
+  document.getElementById("detailsProject").textContent = task.project || "-";
+  document.getElementById("detailsDescription").textContent = task.description || "-";
+  document.getElementById("detailsAssignee").textContent = task.assignee || "-";
+  document.getElementById("detailsPriority").textContent = task.priority || "-";
+  document.getElementById("detailsStatus").textContent = task.status || "-";
+  document.getElementById("detailsStartDate").textContent = formatDate(task.startDate);
+  document.getElementById("detailsDueDate").textContent = formatDate(task.dueDate);
+  document.getElementById("detailsNotes").textContent = task.notes || "-";
+  document.getElementById("detailsCreatedAt").textContent = formatDate(task.createdAt);
+
+  document.getElementById("taskDetailsBackdrop").classList.add("show");
+}
+
+function closeTaskDetails() {
+  document.getElementById("taskDetailsBackdrop").classList.remove("show");
+}
+
+function getVisibleTasks() {
+  if (canViewAllTasks()) return [...tasks];
+
+  const identifiers = getCurrentUserIdentifiers();
+
+  return tasks.filter(task => {
+    const assignee = String(task.assignee || "").trim().toLowerCase();
+    return identifiers.includes(assignee);
+  });
+}
+
+function renderTasks() {
+  const tbody = document.getElementById("tasksTableBody");
+  const emptyState = document.getElementById("emptyState");
+  const search = document.getElementById("searchInput").value.trim().toLowerCase();
+  const projectFilter = document.getElementById("projectFilter").value;
+  const sort = document.getElementById("sortSelect").value;
+  const dateFrom = document.getElementById("dateFrom").value;
+  const dateTo = document.getElementById("dateTo").value;
+
+  let filtered = getVisibleTasks();
+
+  if (search) {
+    filtered = filtered.filter(task =>
+      String(task.title || "").toLowerCase().includes(search) ||
+      String(task.assignee || "").toLowerCase().includes(search)
+    );
+  }
+
+  if (projectFilter) {
+    filtered = filtered.filter(task => String(task.project || "") === projectFilter);
+  }
+
+  if (dateFrom) {
+    filtered = filtered.filter(task => (task.startDate || "") >= dateFrom);
+  }
+
+  if (dateTo) {
+    filtered = filtered.filter(task => (task.startDate || "") <= dateTo);
+  }
+
+  filtered.sort((a, b) => {
+    const aDate = new Date(a.createdAt || a.startDate || 0).getTime();
+    const bDate = new Date(b.createdAt || b.startDate || 0).getTime();
+    return sort === "oldest" ? aDate - bDate : bDate - aDate;
+  });
+
+  tbody.innerHTML = "";
+
+  if (!filtered.length) {
+    emptyState.style.display = "block";
+    return;
+  }
+
+  emptyState.style.display = "none";
+
+  filtered.forEach((task, index) => {
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${index + 1}</td>
+        <td class="col-date">${escapeHtml(formatDate(task.createdAt))}</td>
+        <td class="col-project">${escapeHtml(task.project || "-")}</td>
+        <td class="col-assignee">${escapeHtml(task.assignee || "-")}</td>
+        <td>${escapeHtml(formatDate(task.startDate))}</td>
+        <td>${escapeHtml(formatDate(task.dueDate))}</td>
+        <td class="col-actions">
+          <div class="action-group">
+            <button class="action-btn view-btn" type="button" onclick="viewTaskDetails('${task.id}')">بيانات</button>
+            <button class="action-btn edit-btn" type="button" onclick="editTask('${task.id}')">تعديل</button>
+            <button class="action-btn delete-btn" type="button" onclick="deleteTask('${task.id}')">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `);
+  });
+}
+
+function viewTaskDetails(taskId) {
+  const task = tasks.find(t => t.id === taskId);
+  if (!task) return;
+  openTaskDetails(task);
+}
+
+function getFormData() {
+  return {
+    title: document.getElementById("taskTitle").value.trim(),
+    description: document.getElementById("taskDescription").value.trim(),
+    project: document.getElementById("taskProject").value,
+    assignee: document.getElementById("taskAssignee").value,
+    priority: document.getElementById("taskPriority").value,
+    status: document.getElementById("taskStatus").value,
+    startDate: document.getElementById("taskStartDate").value,
+    dueDate: document.getElementById("taskDueDate").value,
+    notes: document.getElementById("taskNotes").value.trim()
+  };
+}
+
+async function saveTask(e) {
+  e.preventDefault();
+  const task = getFormData();
+
+  if (!task.title || !task.project || !task.assignee || !task.priority || !task.status || !task.startDate || !task.dueDate) {
+    showMessage("يرجى تعبئة جميع الحقول المطلوبة.", true);
+    return;
+  }
+
+  if (task.dueDate < task.startDate) {
+    showMessage("تاريخ الاستحقاق يجب أن يكون بعد أو يساوي تاريخ البداية.", true);
+    return;
+  }
+
+  try {
+    hideMessage();
+
+    if (editingTaskId) {
+      const { error } = await supabaseClient
+        .from("tasks")
+        .update({
+          title: task.title,
+          description: task.description || null,
+          project_name: task.project,
+          assignee_name: task.assignee,
+          priority: task.priority,
+          status: task.status,
+          start_date: task.startDate,
+          due_date: task.dueDate,
+          notes: task.notes || null
+        })
+        .eq("id", editingTaskId);
+
+      if (error) throw error;
+    } else {
+      const { error } = await supabaseClient
+        .from("tasks")
+        .insert([{
+          title: task.title,
+          description: task.description || null,
+          project_name: task.project,
+          assignee_name: task.assignee,
+          priority: task.priority,
+          status: task.status,
+          start_date: task.startDate,
+          due_date: task.dueDate,
+          notes: task.notes || null
+        }]);
+
+      if (error) throw error;
+    }
+
+    await refreshTasksData();
+    closeTaskModal();
+  } catch (error) {
+    console.error("خطأ أثناء حفظ المهمة:", error);
+    showMessage("حدث خطأ أثناء حفظ المهمة في Supabase.", true);
+  }
+}
+
+function editTask(taskId) {
+  const task = tasks.find(t => t.id === taskId);
+  if (!task) return;
+
+  editingTaskId = Number(taskId);
+  hideMessage();
+  populateProjectsDropdown();
+  populateAssigneeDropdown();
+
+  document.getElementById("taskModalTitle").textContent = "تعديل المهمة";
+  document.getElementById("saveTaskBtn").textContent = "حفظ التعديلات";
+
+  document.getElementById("taskTitle").value = task.title || "";
+  document.getElementById("taskDescription").value = task.description || "";
+  document.getElementById("taskProject").value = task.project || "";
+  document.getElementById("taskAssignee").value = task.assignee || "";
+  document.getElementById("taskPriority").value = task.priority || "";
+  document.getElementById("taskStatus").value = task.status || "";
+  document.getElementById("taskStartDate").value = task.startDate || "";
+  document.getElementById("taskDueDate").value = task.dueDate || "";
+  document.getElementById("taskNotes").value = task.notes || "";
+
+  document.getElementById("taskModalBackdrop").classList.add("show");
+}
+
+async function deleteTask(taskId) {
+  if (!confirm("هل أنت متأكد من حذف هذه المهمة؟")) return;
+
+  try {
+    const { error } = await supabaseClient
+      .from("tasks")
+      .delete()
+      .eq("id", taskId);
+
+    if (error) throw error;
+
+    await refreshTasksData();
+  } catch (error) {
+    console.error("خطأ أثناء حذف المهمة:", error);
+    alert("حدث خطأ أثناء حذف المهمة.");
+  }
+}
+
+async function refreshTasksData() {
+  tasks = await loadTasksFromSupabase();
+  renderTasks();
+}
+
+async function initPage() {
+  try {
+    projects = await loadProjectsFromSupabase();
+    users = await loadUsersFromSupabase();
+    tasks = await loadTasksFromSupabase();
+
+    populateAssigneeDropdown();
+    populateProjectsDropdown();
+    renderTasks();
+  } catch (error) {
+    console.error("خطأ أثناء تحميل بيانات الصفحة:", error);
+    alert("حدث خطأ أثناء تحميل بيانات صفحة المهام من Supabase.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  const logoutBtn = document.getElementById("logoutBtn");
+  const adminDropdownToggle = document.getElementById("adminDropdownToggle");
+
+  updateTime();
+  setInterval(updateTime, 1000);
+  applyCurrentUserName();
+  enforcePageAccess();
+
+  await initPage();
+
+  document.getElementById("openAddTaskBtn").addEventListener("click", openTaskModal);
+  document.getElementById("closeTaskModalBtn").addEventListener("click", closeTaskModal);
+  document.getElementById("cancelTaskBtn").addEventListener("click", closeTaskModal);
+  document.getElementById("taskForm").addEventListener("submit", saveTask);
+
+  document.getElementById("searchInput").addEventListener("input", renderTasks);
+  document.getElementById("projectFilter").addEventListener("change", renderTasks);
+  document.getElementById("sortSelect").addEventListener("change", renderTasks);
+  document.getElementById("dateFrom").addEventListener("change", renderTasks);
+  document.getElementById("dateTo").addEventListener("change", renderTasks);
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      logoutUser();
+    });
+  }
+
+  if (adminDropdownToggle) {
+    adminDropdownToggle.addEventListener("click", function () {
+      toggleAdminDropdown();
+      this.classList.toggle("active");
+    });
+  }
+
+  document.getElementById("taskModalBackdrop").addEventListener("click", function(e) {
+    if (e.target === this) closeTaskModal();
+  });
+
+  document.getElementById("taskDetailsBackdrop").addEventListener("click", function(e) {
+    if (e.target === this) closeTaskDetails();
+  });
+
+  document.getElementById("closeTaskDetailsBtn").addEventListener("click", closeTaskDetails);
+});
+</script>
+
+</body>
+</html>
